@@ -42,9 +42,11 @@ public class PlataformaService {
     }
 
     @Transactional(readOnly = true)
-    public List<PlataformaResponse> listar(UUID usuarioId) {
-        return plataformas.findByUsuarioIdAndOcultaFalseOrderByNomeAsc(usuarioId)
-            .stream().map(PlataformaResponse::de).toList();
+    public List<PlataformaResponse> listar(UUID usuarioId, boolean incluirOcultas) {
+        var resultado = incluirOcultas
+            ? plataformas.findByUsuarioIdOrderByNomeAsc(usuarioId)
+            : plataformas.findByUsuarioIdAndOcultaFalseOrderByNomeAsc(usuarioId);
+        return resultado.stream().map(PlataformaResponse::de).toList();
     }
 
     @Transactional

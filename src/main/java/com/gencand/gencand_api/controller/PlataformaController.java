@@ -31,8 +31,9 @@ public class PlataformaController {
     }
 
     @GetMapping
-    public List<PlataformaResponse> listar(@AuthenticationPrincipal UUID usuarioId) {
-        return plataformaService.listar(usuarioId);
+    public List<PlataformaResponse> listar(@AuthenticationPrincipal UUID usuarioId,
+        @RequestParam(defaultValue = "false") boolean incluirOcultas) {
+        return plataformaService.listar(usuarioId, incluirOcultas);
     }
 
     @PutMapping("/{id}")

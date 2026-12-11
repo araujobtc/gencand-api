@@ -152,16 +152,17 @@ public class CandidaturaService {
     private Plataforma reconhecerPlataforma(Candidatura candidatura, UUID usuarioId) {
         String dominio = DominioPlataforma.extrair(candidatura.getLink());
         if (dominio == null) return null;
-        return plataformas.findByUsuarioIdAndDominioIgnoreCase(usuarioId, dominio)
-            .filter(p -> !p.isOculta())
-            .orElseGet(() -> {
-                Plataforma nova = new Plataforma();
-                nova.setUsuario(candidatura.getUsuario());
-                nova.setDominio(dominio);
-                nova.setNome(DominioPlataforma.nome(dominio));
-                nova.setLink("https://" + dominio);
-                return plataformas.save(nova);
-            });
+        var existente = plataformas.findByUsuarioIdAndDominioIgnoreCase(usuarioId, dominio);
+        if (existente.isPresent()) {
+            Plataforma plataforma = existente.get();
+            return plataforma.isOculta() ? null : plataforma;
+        }
+        Plataforma nova = new Plataforma();
+        nova.setUsuario(candidatura.getUsuario());
+        nova.setDominio(dominio);
+        nova.setNome(DominioPlataforma.nome(dominio));
+        nova.setLink("https://" + dominio);
+        return plataformas.save(nova);
     }
 
     private String normalizar(String valor) {

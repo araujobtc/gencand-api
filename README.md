@@ -17,7 +17,7 @@ Execute os testes com `mvn test` em um ambiente com Maven e Java 25 instalados. 
 
 ## Plataformas
 
-- `POST/GET /api/plataformas`, `PUT /api/plataformas/{id}`.
+- `POST/GET /api/plataformas`, `PUT /api/plataformas/{id}`. Use `GET /api/plataformas?incluirOcultas=true` para consultar também as ocultas e restaurá-las.
 - `PATCH /api/plataformas/{id}/ocultar` e `/restaurar`.
 - `DELETE /api/plataformas/{id}?estrategia=MANTER_CANDIDATURAS`; estratégias: `OCULTAR_CANDIDATURAS` e `EXCLUIR_CANDIDATURAS`.
 - Ao salvar candidatura sem `plataformaId`, o domínio do link identifica ou cria a plataforma.
