@@ -12,7 +12,6 @@ import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.server.ResponseStatusException;
 
 import java.util.List;
-import java.util.Locale;
 import java.util.UUID;
 
 @Service
@@ -89,15 +88,9 @@ public class PlataformaService {
 
     private void aplicar(Plataforma plataforma, PlataformaRequest request) {
         plataforma.setNome(request.nome().trim());
-        plataforma.setDominio(normalizarDominio(request.dominio()));
+        plataforma.setDominio(DominioPlataforma.canonico(normalizar(request.dominio())));
         plataforma.setLink(normalizar(request.link()));
         plataforma.setObservacao(normalizar(request.observacao()));
-    }
-
-    private String normalizarDominio(String dominio) {
-        if (dominio == null || dominio.isBlank()) return null;
-        return dominio.trim().toLowerCase(Locale.ROOT).replaceFirst("^https?://", "")
-            .replaceFirst("^www\\.", "").replaceFirst("/.*$", "");
     }
 
     private String normalizar(String valor) {

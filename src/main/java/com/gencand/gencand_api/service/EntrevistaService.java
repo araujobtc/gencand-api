@@ -46,8 +46,7 @@ public class EntrevistaService {
 
     @Transactional
     public EntrevistaResponse criar(UUID usuarioId, UUID candidaturaId, EntrevistaRequest request) {
-        var candidatura = candidaturas.findByIdAndUsuarioIdAndOcultaFalse(candidaturaId, usuarioId)
-            .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Candidatura não encontrada."));
+        var candidatura = obterCandidatura(usuarioId, candidaturaId);
         Entrevista entrevista = new Entrevista();
         entrevista.setCandidatura(candidatura);
         aplicar(entrevista, request);
@@ -72,7 +71,7 @@ public class EntrevistaService {
 
     @Transactional(readOnly = true)
     public List<EntrevistaResponse> listar(UUID usuarioId, UUID candidaturaId) {
-        validarCandidatura(usuarioId, candidaturaId);
+        obterCandidatura(usuarioId, candidaturaId);
         return entrevistas.findByCandidaturaIdOrderByDataHoraAsc(candidaturaId).stream()
             .map(this::resposta).toList();
     }
@@ -112,15 +111,14 @@ public class EntrevistaService {
     }
 
     private Entrevista obter(UUID usuarioId, UUID candidaturaId, UUID entrevistaId) {
-        validarCandidatura(usuarioId, candidaturaId);
+        obterCandidatura(usuarioId, candidaturaId);
         return entrevistas.findByIdAndCandidaturaIdAndCandidaturaUsuarioId(entrevistaId, candidaturaId, usuarioId)
             .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Entrevista não encontrada."));
     }
 
-    private void validarCandidatura(UUID usuarioId, UUID candidaturaId) {
-        if (!candidaturas.existsByIdAndUsuarioId(candidaturaId, usuarioId)) {
-            throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Candidatura não encontrada.");
-        }
+    private com.gencand.gencand_api.entity.Candidatura obterCandidatura(UUID usuarioId, UUID candidaturaId) {
+        return candidaturas.findByIdAndUsuarioIdAndOcultaFalse(candidaturaId, usuarioId)
+            .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Candidatura não encontrada."));
     }
 
     private void aplicar(Entrevista entrevista, EntrevistaRequest request) {

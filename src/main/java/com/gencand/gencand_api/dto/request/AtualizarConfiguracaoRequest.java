@@ -9,5 +9,5 @@ import java.util.List;
 
 public record AtualizarConfiguracaoRequest(
     @NotNull PeriodoPadrao periodoPadrao,
-    @Size(max = 10) List<@Min(1) @Max(43200) Integer> lembretesEntrevistaMinutos
+    @Size(max = 10) List<@NotNull @Min(1) @Max(43200) Integer> lembretesEntrevistaMinutos
 ) {}
