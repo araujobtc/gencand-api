@@ -28,6 +28,15 @@ Execute os testes com `mvn test` em um ambiente com Maven e Java 25 instalados. 
 - `POST /api/plataformas`: cadastra nome, link e observação.
 - `GET /api/plataformas`: lista as plataformas não ocultas da usuária autenticada.
 
+## Configurações
+
+- `GET /api/configuracoes`: consulta as preferências da usuária autenticada.
+- `PUT /api/configuracoes`: atualiza o período padrão do painel. Valores aceitos: `MES`, `SEMESTRE` e `ANO`.
+
+## Painel
+
+- `GET /api/painel`: retorna o total de candidaturas, o total de entrevistas já realizadas, o total de candidaturas em andamento e a contagem por cada um dos onze status.
+
 ## Candidaturas
 
 - `POST /api/candidaturas`: cria uma candidatura.
@@ -38,6 +47,7 @@ Execute os testes com `mvn test` em um ambiente com Maven e Java 25 instalados. 
 - `PATCH /api/candidaturas/{id}/ocultar`: oculta sem apagar.
 - `PATCH /api/candidaturas/{id}/restaurar`: restaura uma candidatura oculta.
 - `PATCH /api/candidaturas/{id}/status`: atualiza o status e registra o histórico.
+- `PATCH /api/candidaturas/{id}/verifiquei-hoje`: atualiza somente a data da última verificação, sem alterar o status.
 - `GET /api/candidaturas/{id}/historico-status`: consulta o histórico de status.
 
 A listagem aceita os filtros opcionais `status`, `plataformaId` e período. Para o período, use `ano` isoladamente, `ano` + `semestre` (1 ou 2), ou `ano` + `mes` (1 a 12). Exemplos:

@@ -76,6 +76,11 @@ public class CandidaturaController {
         candidaturaService.ocultar(usuarioId, id, false);
     }
 
+    @PatchMapping("/{id}/verifiquei-hoje")
+    public CandidaturaResponse verificarHoje(@AuthenticationPrincipal UUID usuarioId, @PathVariable UUID id) {
+        return candidaturaService.verificarHoje(usuarioId, id);
+    }
+
     @PatchMapping("/{id}/status")
     public CandidaturaResponse atualizarStatus(@AuthenticationPrincipal UUID usuarioId, @PathVariable UUID id,
         @Valid @RequestBody AtualizarStatusRequest request) {

@@ -102,6 +102,13 @@ public class CandidaturaService {
     }
 
     @Transactional
+    public CandidaturaResponse verificarHoje(UUID usuarioId, UUID candidaturaId) {
+        Candidatura candidatura = obterAtiva(usuarioId, candidaturaId);
+        candidatura.setDataAtualizacao(Instant.now());
+        return CandidaturaResponse.de(candidaturas.save(candidatura));
+    }
+
+    @Transactional
     public CandidaturaResponse atualizarStatus(UUID usuarioId, UUID candidaturaId, AtualizarStatusRequest request) {
         Candidatura candidatura = obterAtiva(usuarioId, candidaturaId);
         var novoStatus = request.status();
