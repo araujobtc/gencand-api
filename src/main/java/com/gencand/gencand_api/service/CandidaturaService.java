@@ -1,9 +1,13 @@
 package com.gencand.gencand_api.service;
 
+import com.gencand.gencand_api.dto.request.AtualizarStatusRequest;
 import com.gencand.gencand_api.dto.request.CandidaturaRequest;
 import com.gencand.gencand_api.dto.response.CandidaturaResponse;
+import com.gencand.gencand_api.dto.response.HistoricoStatusResponse;
 import com.gencand.gencand_api.entity.Candidatura;
+import com.gencand.gencand_api.entity.HistoricoStatus;
 import com.gencand.gencand_api.repository.CandidaturaRepository;
+import com.gencand.gencand_api.repository.HistoricoStatusRepository;
 import com.gencand.gencand_api.repository.PlataformaRepository;
 import com.gencand.gencand_api.repository.UsuarioRepository;
 import org.springframework.data.domain.Page;
@@ -16,6 +20,7 @@ import org.springframework.web.server.ResponseStatusException;
 import java.time.Instant;
 import java.time.LocalDate;
 import java.time.ZoneId;
+import java.util.List;
 import java.util.UUID;
 
 @Service
@@ -23,12 +28,14 @@ public class CandidaturaService {
     private final CandidaturaRepository candidaturas;
     private final PlataformaRepository plataformas;
     private final UsuarioRepository usuarios;
+    private final HistoricoStatusRepository historicos;
 
     public CandidaturaService(CandidaturaRepository candidaturas, PlataformaRepository plataformas,
-                              UsuarioRepository usuarios) {
+                              UsuarioRepository usuarios, HistoricoStatusRepository historicos) {
         this.candidaturas = candidaturas;
         this.plataformas = plataformas;
         this.usuarios = usuarios;
+        this.historicos = historicos;
     }
 
     @Transactional
@@ -44,8 +51,7 @@ public class CandidaturaService {
 
     @Transactional(readOnly = true)
     public Page<CandidaturaResponse> listar(UUID usuarioId, Pageable pageable) {
-        return candidaturas.findByUsuarioIdAndOculta(usuarioId, false, pageable)
-            .map(CandidaturaResponse::de);
+        return candidaturas.findByUsuarioIdAndOculta(usuarioId, false, pageable).map(CandidaturaResponse::de);
     }
 
     @Transactional(readOnly = true)
@@ -63,16 +69,37 @@ public class CandidaturaService {
 
     @Transactional
     public void excluir(UUID usuarioId, UUID candidaturaId) {
-        Candidatura candidatura = obterAtiva(usuarioId, candidaturaId);
-        candidaturas.delete(candidatura);
+        candidaturas.delete(obterAtiva(usuarioId, candidaturaId));
     }
 
     @Transactional
     public void ocultar(UUID usuarioId, UUID candidaturaId, boolean oculta) {
-        Candidatura candidatura = candidaturas.findByIdAndUsuarioId(usuarioId == null ? null : candidaturaId, usuarioId)
+        Candidatura candidatura = candidaturas.findByIdAndUsuarioId(candidaturaId, usuarioId)
             .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Candidatura não encontrada."));
         candidatura.setOculta(oculta);
         candidaturas.save(candidatura);
+    }
+
+    @Transactional
+    public CandidaturaResponse atualizarStatus(UUID usuarioId, UUID candidaturaId, AtualizarStatusRequest request) {
+        Candidatura candidatura = obterAtiva(usuarioId, candidaturaId);
+        var novoStatus = request.status();
+        if (novoStatus != candidatura.getStatus()) {
+            Instant agora = Instant.now();
+            String anterior = candidatura.getStatus() == null ? null : candidatura.getStatus().name();
+            candidatura.setStatus(novoStatus);
+            candidatura.setDataAtualizacao(agora);
+            candidaturas.save(candidatura);
+            historicos.save(new HistoricoStatus(candidatura, anterior, novoStatus.name(), agora));
+        }
+        return CandidaturaResponse.de(candidatura);
+    }
+
+    @Transactional(readOnly = true)
+    public List<HistoricoStatusResponse> historico(UUID usuarioId, UUID candidaturaId) {
+        Candidatura candidatura = obterAtiva(usuarioId, candidaturaId);
+        return historicos.findByCandidaturaIdOrderByAlteradoEmDesc(candidatura.getId())
+            .stream().map(HistoricoStatusResponse::de).toList();
     }
 
     private Candidatura obterAtiva(UUID usuarioId, UUID candidaturaId) {

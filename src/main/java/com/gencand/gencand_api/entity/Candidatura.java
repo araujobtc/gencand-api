@@ -29,8 +29,9 @@ public class Candidatura {
     private LocalDate dataCandidatura = LocalDate.now(ZoneId.of("America/Sao_Paulo"));
     @Column(name = "data_atualizacao", nullable = false)
     private Instant dataAtualizacao = Instant.now();
-    @Column(name = "status")
-    private String status;
+    @Enumerated(EnumType.STRING)
+    @Column(name = "status", length = 40)
+    private StatusCandidatura status;
     @Column(name = "etapa_reprovacao")
     private String etapaReprovacao;
     @Column(name = "observacao")
@@ -54,8 +55,8 @@ public class Candidatura {
     public void setDataCandidatura(LocalDate dataCandidatura) { this.dataCandidatura = dataCandidatura; }
     public Instant getDataAtualizacao() { return dataAtualizacao; }
     public void setDataAtualizacao(Instant dataAtualizacao) { this.dataAtualizacao = dataAtualizacao; }
-    public String getStatus() { return status; }
-    public void setStatus(String status) { this.status = status; }
+    public StatusCandidatura getStatus() { return status; }
+    public void setStatus(StatusCandidatura status) { this.status = status; }
     public String getEtapaReprovacao() { return etapaReprovacao; }
     public void setEtapaReprovacao(String etapaReprovacao) { this.etapaReprovacao = etapaReprovacao; }
     public String getObservacao() { return observacao; }

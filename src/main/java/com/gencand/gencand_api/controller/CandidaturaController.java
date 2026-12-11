@@ -1,7 +1,9 @@
 package com.gencand.gencand_api.controller;
 
+import com.gencand.gencand_api.dto.request.AtualizarStatusRequest;
 import com.gencand.gencand_api.dto.request.CandidaturaRequest;
 import com.gencand.gencand_api.dto.response.CandidaturaResponse;
+import com.gencand.gencand_api.dto.response.HistoricoStatusResponse;
 import com.gencand.gencand_api.service.CandidaturaService;
 import jakarta.validation.Valid;
 import org.springframework.data.domain.Page;
@@ -13,6 +15,7 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.*;
 
+import java.util.List;
 import java.util.UUID;
 
 @RestController
@@ -63,5 +66,16 @@ public class CandidaturaController {
     @ResponseStatus(HttpStatus.NO_CONTENT)
     public void restaurar(@AuthenticationPrincipal UUID usuarioId, @PathVariable UUID id) {
         candidaturaService.ocultar(usuarioId, id, false);
+    }
+
+    @PatchMapping("/{id}/status")
+    public CandidaturaResponse atualizarStatus(@AuthenticationPrincipal UUID usuarioId, @PathVariable UUID id,
+        @Valid @RequestBody AtualizarStatusRequest request) {
+        return candidaturaService.atualizarStatus(usuarioId, id, request);
+    }
+
+    @GetMapping("/{id}/historico-status")
+    public List<HistoricoStatusResponse> historico(@AuthenticationPrincipal UUID usuarioId, @PathVariable UUID id) {
+        return candidaturaService.historico(usuarioId, id);
     }
 }
