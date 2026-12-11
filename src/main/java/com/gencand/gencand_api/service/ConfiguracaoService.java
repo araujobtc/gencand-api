@@ -30,6 +30,13 @@ public class ConfiguracaoService {
         var usuario = usuarios.findById(usuarioId)
             .orElseThrow(() -> new ResponseStatusException(HttpStatus.UNAUTHORIZED));
         usuario.setPeriodoPadrao(request.periodoPadrao().name());
+        if (request.lembretesEntrevistaMinutos() != null) {
+            if (request.lembretesEntrevistaMinutos().isEmpty()) {
+                throw new ResponseStatusException(HttpStatus.BAD_REQUEST,
+                    "Informe ao menos um lembrete padrão ou remova a preferência pela tela de configurações.");
+            }
+            usuario.setLembretesEntrevistaPadrao(request.lembretesEntrevistaMinutos());
+        }
         return ConfiguracaoResponse.de(usuarios.save(usuario));
     }
 }

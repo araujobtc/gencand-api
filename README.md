@@ -25,18 +25,25 @@ Execute os testes com `mvn test` em um ambiente com Maven e Java 25 instalados. 
 
 ## Plataformas
 
-- `POST /api/plataformas`: cadastra nome, domínio, link e observação.
-- `GET /api/plataformas`: lista as plataformas não ocultas da usuária autenticada.
-- `PUT /api/plataformas/{id}`: edita nome, domínio, link e observação.
-- `PATCH /api/plataformas/{id}/ocultar` e `PATCH /api/plataformas/{id}/restaurar`: oculta ou restaura uma plataforma.
-- `DELETE /api/plataformas/{id}?estrategia=MANTER_CANDIDATURAS`: exclui a plataforma e mantém as candidaturas, removendo apenas o vínculo.
-- Estratégias alternativas: `OCULTAR_CANDIDATURAS` ou `EXCLUIR_CANDIDATURAS`.
-- Ao cadastrar ou atualizar uma candidatura sem `plataformaId`, o sistema identifica o domínio do link. Gupy, LinkedIn e Indeed recebem nomes conhecidos; outros domínios criam uma plataforma com o nome derivado do host. A plataforma pode ser renomeada e ter seu domínio editado.
+- `POST /api/plataformas`, `GET /api/plataformas`, `PUT /api/plataformas/{id}`.
+- `PATCH /api/plataformas/{id}/ocultar` e `/restaurar`.
+- `DELETE /api/plataformas/{id}?estrategia=MANTER_CANDIDATURAS`; estratégias alternativas: `OCULTAR_CANDIDATURAS` e `EXCLUIR_CANDIDATURAS`.
+- O domínio do link preenche a plataforma automaticamente quando `plataformaId` não é informado.
+
+## Entrevistas
+
+- `POST /api/candidaturas/{id}/entrevistas`: cria entrevista e muda o status da candidatura para `ENTREVISTADA`, registrando o histórico.
+- `GET /api/candidaturas/{id}/entrevistas`: lista as entrevistas e seus lembretes.
+- `PUT` e `DELETE /api/candidaturas/{id}/entrevistas/{entrevistaId}`: atualiza ou remove uma entrevista.
+- Tipos: `RH`, `TECNICA`, `GESTOR`, `GRUPO`, `FINAL`, `OUTRA` (com `tipoDetalhe`).
+- Plataformas: `TEAMS`, `MEET`, `ZOOM`, `TELEFONE`, `OUTRA` (com `plataformaDetalhe`). Também podem ser informados link e endereço.
+- Cada entrevista recebe os lembretes padrão configurados pela usuária; o padrão inicial é 1440 minutos (um dia) antes. É possível adicionar e remover lembretes por entrevista, entre 1 minuto e 30 dias.
+- `PUT /api/configuracoes` aceita `lembretesEntrevistaMinutos`, uma lista de minutos antes da entrevista (ex.: `[10080, 2880, 120]`).
 
 ## Configurações
 
-- `GET /api/configuracoes`: consulta as preferências da usuária autenticada.
-- `PUT /api/configuracoes`: atualiza o período padrão do painel. Valores aceitos: `MES`, `SEMESTRE` e `ANO`.
+- `GET /api/configuracoes`: consulta as preferências da usuária.
+- `PUT /api/configuracoes`: atualiza `periodoPadrao` (`MES`, `SEMESTRE`, `ANO`) e, opcionalmente, `lembretesEntrevistaMinutos`.
 
 ## Painel
 
@@ -44,17 +51,8 @@ Execute os testes com `mvn test` em um ambiente com Maven e Java 25 instalados. 
 
 ## Candidaturas
 
-- `POST /api/candidaturas`: cria uma candidatura.
-- `GET /api/candidaturas`: lista candidaturas com paginação.
-- `GET /api/candidaturas/{id}`: consulta uma candidatura.
-- `PUT /api/candidaturas/{id}`: atualiza os dados da candidatura.
-- `DELETE /api/candidaturas/{id}`: exclui definitivamente.
-- `PATCH /api/candidaturas/{id}/ocultar`: oculta sem apagar.
-- `PATCH /api/candidaturas/{id}/restaurar`: restaura uma candidatura oculta.
-- `PATCH /api/candidaturas/{id}/status`: atualiza o status e registra o histórico.
-- `PATCH /api/candidaturas/{id}/verifiquei-hoje`: atualiza somente a data da última verificação, sem alterar o status.
-- `GET /api/candidaturas/{id}/historico-status`: consulta o histórico de status.
-
-A listagem aceita os filtros opcionais `status`, `plataformaId` e período. Para o período, use `ano` isoladamente, `ano` + `semestre` (1 ou 2), ou `ano` + `mes` (1 a 12).
+- `POST /api/candidaturas`, `GET /api/candidaturas`, `GET /api/candidaturas/{id}`, `PUT /api/candidaturas/{id}`, `DELETE /api/candidaturas/{id}`.
+- `PATCH /api/candidaturas/{id}/ocultar`, `/restaurar`, `/status` e `/verifiquei-hoje`.
+- `GET /api/candidaturas/{id}/historico-status`.
 
 Todas as operações são limitadas aos dados da usuária autenticada.
