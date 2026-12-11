@@ -25,8 +25,13 @@ Execute os testes com `mvn test` em um ambiente com Maven e Java 25 instalados. 
 
 ## Plataformas
 
-- `POST /api/plataformas`: cadastra nome, link e observação.
+- `POST /api/plataformas`: cadastra nome, domínio, link e observação.
 - `GET /api/plataformas`: lista as plataformas não ocultas da usuária autenticada.
+- `PUT /api/plataformas/{id}`: edita nome, domínio, link e observação.
+- `PATCH /api/plataformas/{id}/ocultar` e `PATCH /api/plataformas/{id}/restaurar`: oculta ou restaura uma plataforma.
+- `DELETE /api/plataformas/{id}?estrategia=MANTER_CANDIDATURAS`: exclui a plataforma e mantém as candidaturas, removendo apenas o vínculo.
+- Estratégias alternativas: `OCULTAR_CANDIDATURAS` ou `EXCLUIR_CANDIDATURAS`.
+- Ao cadastrar ou atualizar uma candidatura sem `plataformaId`, o sistema identifica o domínio do link. Gupy, LinkedIn e Indeed recebem nomes conhecidos; outros domínios criam uma plataforma com o nome derivado do host. A plataforma pode ser renomeada e ter seu domínio editado.
 
 ## Configurações
 
@@ -50,12 +55,6 @@ Execute os testes com `mvn test` em um ambiente com Maven e Java 25 instalados. 
 - `PATCH /api/candidaturas/{id}/verifiquei-hoje`: atualiza somente a data da última verificação, sem alterar o status.
 - `GET /api/candidaturas/{id}/historico-status`: consulta o histórico de status.
 
-A listagem aceita os filtros opcionais `status`, `plataformaId` e período. Para o período, use `ano` isoladamente, `ano` + `semestre` (1 ou 2), ou `ano` + `mes` (1 a 12). Exemplos:
+A listagem aceita os filtros opcionais `status`, `plataformaId` e período. Para o período, use `ano` isoladamente, `ano` + `semestre` (1 ou 2), ou `ano` + `mes` (1 a 12).
 
-```
-GET /api/candidaturas?status=ENTREVISTADA&plataformaId=<uuid>
-GET /api/candidaturas?ano=2026&semestre=2
-GET /api/candidaturas?ano=2026&mes=11
-```
-
-Todas as operações de plataformas e candidaturas são limitadas aos dados do usuário autenticado.
+Todas as operações são limitadas aos dados da usuária autenticada.

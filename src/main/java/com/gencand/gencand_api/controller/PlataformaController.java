@@ -3,6 +3,7 @@ package com.gencand.gencand_api.controller;
 import com.gencand.gencand_api.dto.request.PlataformaRequest;
 import com.gencand.gencand_api.dto.response.PlataformaResponse;
 import com.gencand.gencand_api.service.PlataformaService;
+import com.gencand.gencand_api.service.PlataformaService.EstrategiaExclusaoPlataforma;
 import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -32,5 +33,30 @@ public class PlataformaController {
     @GetMapping
     public List<PlataformaResponse> listar(@AuthenticationPrincipal UUID usuarioId) {
         return plataformaService.listar(usuarioId);
+    }
+
+    @PutMapping("/{id}")
+    public PlataformaResponse atualizar(@AuthenticationPrincipal UUID usuarioId, @PathVariable UUID id,
+        @Valid @RequestBody PlataformaRequest request) {
+        return plataformaService.atualizar(usuarioId, id, request);
+    }
+
+    @PatchMapping("/{id}/ocultar")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    public void ocultar(@AuthenticationPrincipal UUID usuarioId, @PathVariable UUID id) {
+        plataformaService.ocultar(usuarioId, id, true);
+    }
+
+    @PatchMapping("/{id}/restaurar")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    public void restaurar(@AuthenticationPrincipal UUID usuarioId, @PathVariable UUID id) {
+        plataformaService.ocultar(usuarioId, id, false);
+    }
+
+    @DeleteMapping("/{id}")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    public void excluir(@AuthenticationPrincipal UUID usuarioId, @PathVariable UUID id,
+        @RequestParam(defaultValue = "MANTER_CANDIDATURAS") EstrategiaExclusaoPlataforma estrategia) {
+        plataformaService.excluir(usuarioId, id, estrategia);
     }
 }

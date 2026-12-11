@@ -6,6 +6,7 @@ import com.gencand.gencand_api.dto.response.CandidaturaResponse;
 import com.gencand.gencand_api.dto.response.HistoricoStatusResponse;
 import com.gencand.gencand_api.entity.Candidatura;
 import com.gencand.gencand_api.entity.HistoricoStatus;
+import com.gencand.gencand_api.entity.Plataforma;
 import com.gencand.gencand_api.entity.StatusCandidatura;
 import com.gencand.gencand_api.repository.CandidaturaRepository;
 import com.gencand.gencand_api.repository.HistoricoStatusRepository;
@@ -59,20 +60,14 @@ public class CandidaturaService {
             cb.equal(root.get("usuario").get("id"), usuarioId),
             cb.isFalse(root.get("oculta"))
         );
-        if (status != null) {
-            filtro = filtro.and((root, query, cb) -> cb.equal(root.get("status"), status));
-        }
-        if (plataformaId != null) {
-            filtro = filtro.and((root, query, cb) -> cb.equal(root.get("plataforma").get("id"), plataformaId));
-        }
-        if (periodo != null) {
-            filtro = filtro.and((root, query, cb) -> cb.and(
-                cb.greaterThanOrEqualTo(root.<LocalDate>get("dataCandidatura"), periodo.inicio()),
-                cb.lessThan(root.<LocalDate>get("dataCandidatura"), periodo.fimExclusivo())
-            ));
-        }
-        Page<Candidatura> pagina = candidaturas.findAll(filtro, pageable);
-        return pagina.map(CandidaturaResponse::de);
+        if (status != null) filtro = filtro.and((root, query, cb) -> cb.equal(root.get("status"), status));
+        if (plataformaId != null) filtro = filtro.and((root, query, cb) ->
+            cb.equal(root.get("plataforma").get("id"), plataformaId));
+        if (periodo != null) filtro = filtro.and((root, query, cb) -> cb.and(
+            cb.greaterThanOrEqualTo(root.<LocalDate>get("dataCandidatura"), periodo.inicio()),
+            cb.lessThan(root.<LocalDate>get("dataCandidatura"), periodo.fimExclusivo())
+        ));
+        return candidaturas.findAll(filtro, pageable).map(CandidaturaResponse::de);
     }
 
     @Transactional(readOnly = true)
@@ -142,15 +137,31 @@ public class CandidaturaService {
         candidatura.setObservacao(normalizar(request.observacao()));
         candidatura.setDataCandidatura(request.dataCandidatura() == null
             ? LocalDate.now(ZoneId.of("America/Sao_Paulo")) : request.dataCandidatura());
-        if (request.plataformaId() == null) {
-            candidatura.setPlataforma(null);
-        } else {
-            var plataforma = plataformas.findById(request.plataformaId())
+
+        if (request.plataformaId() != null) {
+            Plataforma plataforma = plataformas.findById(request.plataformaId())
                 .filter(p -> p.getUsuario().getId().equals(usuarioId) && !p.isOculta())
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.BAD_REQUEST,
                     "A plataforma informada não existe ou não pertence à usuária."));
             candidatura.setPlataforma(plataforma);
+            return;
         }
+        candidatura.setPlataforma(reconhecerPlataforma(candidatura, usuarioId));
+    }
+
+    private Plataforma reconhecerPlataforma(Candidatura candidatura, UUID usuarioId) {
+        String dominio = DominioPlataforma.extrair(candidatura.getLink());
+        if (dominio == null) return null;
+        return plataformas.findByUsuarioIdAndDominioIgnoreCase(usuarioId, dominio)
+            .filter(p -> !p.isOculta())
+            .orElseGet(() -> {
+                Plataforma nova = new Plataforma();
+                nova.setUsuario(candidatura.getUsuario());
+                nova.setDominio(dominio);
+                nova.setNome(DominioPlataforma.nome(dominio));
+                nova.setLink("https://" + dominio);
+                return plataformas.save(nova);
+            });
     }
 
     private String normalizar(String valor) {

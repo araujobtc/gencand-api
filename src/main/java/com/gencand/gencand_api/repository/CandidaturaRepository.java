@@ -24,6 +24,7 @@ public interface CandidaturaRepository extends JpaRepository<Candidatura, UUID>,
     Optional<Candidatura> findByIdAndUsuarioId(UUID id, UUID usuarioId);
     boolean existsByIdAndUsuarioId(UUID id, UUID usuarioId);
     long countByUsuarioIdAndOcultaFalse(UUID usuarioId);
+    List<Candidatura> findByPlataformaIdAndUsuarioId(UUID plataformaId, UUID usuarioId);
 
     @Query("select c.status, count(c.id) from Candidatura c " +
         "where c.usuario.id = :usuarioId and c.oculta = false group by c.status")
