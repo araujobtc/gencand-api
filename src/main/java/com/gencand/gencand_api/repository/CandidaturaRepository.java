@@ -4,8 +4,11 @@ import com.gencand.gencand_api.entity.Candidatura;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.JpaSpecificationExecutor;
 import org.springframework.data.jpa.repository.EntityGraph;
+import org.springframework.data.jpa.repository.Query;
+import org.springframework.data.repository.query.Param;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
+import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
 
@@ -20,4 +23,15 @@ public interface CandidaturaRepository extends JpaRepository<Candidatura, UUID>,
 
     Optional<Candidatura> findByIdAndUsuarioId(UUID id, UUID usuarioId);
     boolean existsByIdAndUsuarioId(UUID id, UUID usuarioId);
+    long countByUsuarioIdAndOcultaFalse(UUID usuarioId);
+
+    @Query("select c.status, count(c.id) from Candidatura c " +
+        "where c.usuario.id = :usuarioId and c.oculta = false group by c.status")
+    List<Object[]> contarCandidaturasPorStatus(@Param("usuarioId") UUID usuarioId);
+
+    @Query(value = "select count(e.id) from entrevista e " +
+        "inner join candidatura c on c.id = e.candidatura_id " +
+        "where c.usuario_id = :usuarioId and c.oculta = false " +
+        "and e.data_hora <= CURRENT_TIMESTAMP", nativeQuery = true)
+    long contarEntrevistasRealizadas(@Param("usuarioId") UUID usuarioId);
 }
