@@ -6,53 +6,43 @@ API do Organizador de Candidaturas, construída com Java, Spring Boot e PostgreS
 
 Requisitos: Java 25 e PostgreSQL compatível com a função `uuidv7()` usada pela migration inicial.
 
-Configure as variáveis de ambiente antes de iniciar a aplicação:
-
-- `DATABASE_URL`: URL JDBC do PostgreSQL (padrão local: `jdbc:postgresql://localhost:5432/gencand`).
-- `DATABASE_USER` e `DATABASE_PASSWORD`: credenciais do banco.
-- `JWT_SECRET`: chave HMAC em Base64, com pelo menos 256 bits. Gere uma chave com `openssl rand -base64 32`.
-- `JWT_EXPIRATION_MS`: validade do token em milissegundos (padrão: 3600000, uma hora).
-
-A aplicação não define uma chave JWT padrão: `JWT_SECRET` é obrigatória. Não versione segredos nem os envie ao repositório.
+Configure as variáveis de ambiente: `DATABASE_URL`, `DATABASE_USER`, `DATABASE_PASSWORD`, `JWT_SECRET` (Base64 com pelo menos 256 bits) e, opcionalmente, `JWT_EXPIRATION_MS`. Não versione segredos.
 
 Execute os testes com `mvn test` em um ambiente com Maven e Java 25 instalados. O repositório ainda não inclui Maven Wrapper.
 
 ## Autenticação
 
-- `POST /api/auth/register`: cadastro aberto com senha armazenada usando BCrypt.
-- `POST /api/auth/login`: autentica e retorna `accessToken`, `tokenType` e `expiresIn`.
-- Envie o token nas demais rotas usando `Authorization: Bearer <accessToken>`.
+- `POST /api/auth/register` e `POST /api/auth/login`.
+- Envie o JWT nas rotas protegidas usando `Authorization: Bearer <accessToken>`.
 
 ## Plataformas
 
-- `POST /api/plataformas`, `GET /api/plataformas`, `PUT /api/plataformas/{id}`.
+- `POST/GET /api/plataformas`, `PUT /api/plataformas/{id}`.
 - `PATCH /api/plataformas/{id}/ocultar` e `/restaurar`.
-- `DELETE /api/plataformas/{id}?estrategia=MANTER_CANDIDATURAS`; estratégias alternativas: `OCULTAR_CANDIDATURAS` e `EXCLUIR_CANDIDATURAS`.
-- O domínio do link preenche a plataforma automaticamente quando `plataformaId` não é informado.
+- `DELETE /api/plataformas/{id}?estrategia=MANTER_CANDIDATURAS`; estratégias: `OCULTAR_CANDIDATURAS` e `EXCLUIR_CANDIDATURAS`.
+- Ao salvar candidatura sem `plataformaId`, o domínio do link identifica ou cria a plataforma.
 
 ## Entrevistas
 
-- `POST /api/candidaturas/{id}/entrevistas`: cria entrevista e muda o status da candidatura para `ENTREVISTADA`, registrando o histórico.
-- `GET /api/candidaturas/{id}/entrevistas`: lista as entrevistas e seus lembretes.
-- `PUT` e `DELETE /api/candidaturas/{id}/entrevistas/{entrevistaId}`: atualiza ou remove uma entrevista.
+- `POST/GET /api/candidaturas/{id}/entrevistas`.
+- `PUT/DELETE /api/candidaturas/{id}/entrevistas/{entrevistaId}`.
 - Tipos: `RH`, `TECNICA`, `GESTOR`, `GRUPO`, `FINAL`, `OUTRA` (com `tipoDetalhe`).
-- Plataformas: `TEAMS`, `MEET`, `ZOOM`, `TELEFONE`, `OUTRA` (com `plataformaDetalhe`). Também podem ser informados link e endereço.
-- Cada entrevista recebe os lembretes padrão configurados pela usuária; o padrão inicial é 1440 minutos (um dia) antes. É possível adicionar e remover lembretes por entrevista, entre 1 minuto e 30 dias.
-- `PUT /api/configuracoes` aceita `lembretesEntrevistaMinutos`, uma lista de minutos antes da entrevista (ex.: `[10080, 2880, 120]`).
+- Plataformas: `TEAMS`, `MEET`, `ZOOM`, `TELEFONE`, `OUTRA` (com `plataformaDetalhe`); link e endereço são opcionais.
+- A criação altera o status da candidatura para `ENTREVISTADA` e registra o histórico.
+- Cada entrevista recebe os lembretes padrão do usuário (inicialmente 1440 minutos, um dia, antes). Use `POST/DELETE /api/candidaturas/{id}/entrevistas/{entrevistaId}/lembretes` para gerenciar lembretes individuais.
+- `PUT /api/configuracoes` aceita `lembretesEntrevistaMinutos`, por exemplo `[10080, 2880, 120]`. Cada valor deve estar entre 1 minuto e 30 dias.
 
-## Configurações
+## Contatos
 
-- `GET /api/configuracoes`: consulta as preferências da usuária.
-- `PUT /api/configuracoes`: atualiza `periodoPadrao` (`MES`, `SEMESTRE`, `ANO`) e, opcionalmente, `lembretesEntrevistaMinutos`.
+- `GET/POST /api/candidaturas/{id}/contatos`: lista e vincula um contato novo ou existente.
+- `GET /api/candidaturas/{id}/contatos/sugestoes?q=nome`: sugere contatos já cadastrados pela usuária.
+- `PUT/DELETE /api/candidaturas/{id}/contatos/{contatoId}`: atualiza os dados da pessoa e a observação daquela candidatura, ou remove somente o vínculo.
+- Uma pessoa é reutilizada entre candidaturas; quando o e-mail já existe para a usuária, o cadastro reaproveita esse contato. A observação pertence ao vínculo, não à pessoa.
 
-## Painel
+## Configurações, painel e candidaturas
 
-- `GET /api/painel`: retorna o total de candidaturas, o total de entrevistas já realizadas, o total de candidaturas em andamento e a contagem por cada um dos onze status.
-
-## Candidaturas
-
-- `POST /api/candidaturas`, `GET /api/candidaturas`, `GET /api/candidaturas/{id}`, `PUT /api/candidaturas/{id}`, `DELETE /api/candidaturas/{id}`.
-- `PATCH /api/candidaturas/{id}/ocultar`, `/restaurar`, `/status` e `/verifiquei-hoje`.
-- `GET /api/candidaturas/{id}/historico-status`.
+- `GET/PUT /api/configuracoes`: período padrão (`MES`, `SEMESTRE`, `ANO`) e lembretes padrão de entrevistas.
+- `GET /api/painel`: totais por status, entrevistas realizadas e candidaturas em andamento.
+- `/api/candidaturas`: CRUD, filtros por status, plataforma e período, histórico de status, ocultação e atualização da data de verificação.
 
 Todas as operações são limitadas aos dados da usuária autenticada.
