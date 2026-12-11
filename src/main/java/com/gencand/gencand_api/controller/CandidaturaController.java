@@ -4,6 +4,7 @@ import com.gencand.gencand_api.dto.request.AtualizarStatusRequest;
 import com.gencand.gencand_api.dto.request.CandidaturaRequest;
 import com.gencand.gencand_api.dto.response.CandidaturaResponse;
 import com.gencand.gencand_api.dto.response.HistoricoStatusResponse;
+import com.gencand.gencand_api.entity.StatusCandidatura;
 import com.gencand.gencand_api.service.CandidaturaService;
 import jakarta.validation.Valid;
 import org.springframework.data.domain.Page;
@@ -34,9 +35,16 @@ public class CandidaturaController {
     }
 
     @GetMapping
-    public Page<CandidaturaResponse> listar(@AuthenticationPrincipal UUID usuarioId,
-        @PageableDefault(size = 20, sort = "dataCandidatura", direction = Sort.Direction.DESC) Pageable pageable) {
-        return candidaturaService.listar(usuarioId, pageable);
+    public Page<CandidaturaResponse> listar(
+        @AuthenticationPrincipal UUID usuarioId,
+        @RequestParam(required = false) StatusCandidatura status,
+        @RequestParam(required = false) UUID plataformaId,
+        @RequestParam(required = false) Integer ano,
+        @RequestParam(required = false) Integer mes,
+        @RequestParam(required = false) Integer semestre,
+        @PageableDefault(size = 20, sort = "dataCandidatura", direction = Sort.Direction.DESC) Pageable pageable
+    ) {
+        return candidaturaService.listar(usuarioId, status, plataformaId, ano, mes, semestre, pageable);
     }
 
     @GetMapping("/{id}")

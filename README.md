@@ -1,1 +1,51 @@
-# gencand-api
+# GenCand API
+
+API do Organizador de Candidaturas, construída com Java, Spring Boot e PostgreSQL.
+
+## Configuração local
+
+Requisitos: Java 25 e PostgreSQL compatível com a função `uuidv7()` usada pela migration inicial.
+
+Configure as variáveis de ambiente antes de iniciar a aplicação:
+
+- `DATABASE_URL`: URL JDBC do PostgreSQL (padrão local: `jdbc:postgresql://localhost:5432/gencand`).
+- `DATABASE_USER` e `DATABASE_PASSWORD`: credenciais do banco.
+- `JWT_SECRET`: chave HMAC em Base64, com pelo menos 256 bits. Gere uma chave com `openssl rand -base64 32`.
+- `JWT_EXPIRATION_MS`: validade do token em milissegundos (padrão: 3600000, uma hora).
+
+A aplicação não define uma chave JWT padrão: `JWT_SECRET` é obrigatória. Não versione segredos nem os envie ao repositório.
+
+Execute os testes com `mvn test` em um ambiente com Maven e Java 25 instalados. O repositório ainda não inclui Maven Wrapper.
+
+## Autenticação
+
+- `POST /api/auth/register`: cadastro aberto com senha armazenada usando BCrypt.
+- `POST /api/auth/login`: autentica e retorna `accessToken`, `tokenType` e `expiresIn`.
+- Envie o token nas demais rotas usando `Authorization: Bearer <accessToken>`.
+
+## Plataformas
+
+- `POST /api/plataformas`: cadastra nome, link e observação.
+- `GET /api/plataformas`: lista as plataformas não ocultas da usuária autenticada.
+
+## Candidaturas
+
+- `POST /api/candidaturas`: cria uma candidatura.
+- `GET /api/candidaturas`: lista candidaturas com paginação.
+- `GET /api/candidaturas/{id}`: consulta uma candidatura.
+- `PUT /api/candidaturas/{id}`: atualiza os dados da candidatura.
+- `DELETE /api/candidaturas/{id}`: exclui definitivamente.
+- `PATCH /api/candidaturas/{id}/ocultar`: oculta sem apagar.
+- `PATCH /api/candidaturas/{id}/restaurar`: restaura uma candidatura oculta.
+- `PATCH /api/candidaturas/{id}/status`: atualiza o status e registra o histórico.
+- `GET /api/candidaturas/{id}/historico-status`: consulta o histórico de status.
+
+A listagem aceita os filtros opcionais `status`, `plataformaId` e período. Para o período, use `ano` isoladamente, `ano` + `semestre` (1 ou 2), ou `ano` + `mes` (1 a 12). Exemplos:
+
+```
+GET /api/candidaturas?status=ENTREVISTADA&plataformaId=<uuid>
+GET /api/candidaturas?ano=2026&semestre=2
+GET /api/candidaturas?ano=2026&mes=11
+```
+
+Todas as operações de plataformas e candidaturas são limitadas aos dados do usuário autenticado.

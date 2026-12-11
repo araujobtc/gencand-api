@@ -6,12 +6,14 @@ import com.gencand.gencand_api.dto.response.CandidaturaResponse;
 import com.gencand.gencand_api.dto.response.HistoricoStatusResponse;
 import com.gencand.gencand_api.entity.Candidatura;
 import com.gencand.gencand_api.entity.HistoricoStatus;
+import com.gencand.gencand_api.entity.StatusCandidatura;
 import com.gencand.gencand_api.repository.CandidaturaRepository;
 import com.gencand.gencand_api.repository.HistoricoStatusRepository;
 import com.gencand.gencand_api.repository.PlataformaRepository;
 import com.gencand.gencand_api.repository.UsuarioRepository;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
+import org.springframework.data.jpa.domain.Specification;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -50,8 +52,27 @@ public class CandidaturaService {
     }
 
     @Transactional(readOnly = true)
-    public Page<CandidaturaResponse> listar(UUID usuarioId, Pageable pageable) {
-        return candidaturas.findByUsuarioIdAndOculta(usuarioId, false, pageable).map(CandidaturaResponse::de);
+    public Page<CandidaturaResponse> listar(UUID usuarioId, StatusCandidatura status, UUID plataformaId,
+        Integer ano, Integer mes, Integer semestre, Pageable pageable) {
+        PeriodoCandidatura periodo = PeriodoCandidatura.calcular(ano, mes, semestre);
+        Specification<Candidatura> filtro = (root, query, cb) -> cb.and(
+            cb.equal(root.get("usuario").get("id"), usuarioId),
+            cb.isFalse(root.get("oculta"))
+        );
+        if (status != null) {
+            filtro = filtro.and((root, query, cb) -> cb.equal(root.get("status"), status));
+        }
+        if (plataformaId != null) {
+            filtro = filtro.and((root, query, cb) -> cb.equal(root.get("plataforma").get("id"), plataformaId));
+        }
+        if (periodo != null) {
+            filtro = filtro.and((root, query, cb) -> cb.and(
+                cb.greaterThanOrEqualTo(root.<LocalDate>get("dataCandidatura"), periodo.inicio()),
+                cb.lessThan(root.<LocalDate>get("dataCandidatura"), periodo.fimExclusivo())
+            ));
+        }
+        Page<Candidatura> pagina = candidaturas.findAll(filtro, pageable);
+        return pagina.map(CandidaturaResponse::de);
     }
 
     @Transactional(readOnly = true)
