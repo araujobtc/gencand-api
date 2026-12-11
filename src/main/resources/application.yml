@@ -1,0 +1,20 @@
+server:
+  port: ${PORT:8080}
+  shutdown: graceful
+spring:
+  application:
+    name: gencand-api
+  datasource:
+    url: ${DATABASE_URL:jdbc:postgresql://localhost:5432/gencand}
+    username: ${DATABASE_USER:gencand}
+    password: ${DATABASE_PASSWORD:gencand}
+    driver-class-name: org.postgresql.Driver
+    hikari:
+      maximum-pool-size: 5
+      minimum-idle: 1
+  jpa:
+    open-in-view: false
+    hibernate:
+      ddl-auto: validate
+    properties:
+      hibernate.jdbc.time_zone: UTC

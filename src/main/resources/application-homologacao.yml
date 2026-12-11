@@ -1,0 +1,1 @@
+logging:\n  level:\n    root: INFO\n    com.gencand: INFO\n

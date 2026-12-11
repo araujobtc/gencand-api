@@ -1,0 +1,1 @@
+logging:\n  level:\n    com.gencand: DEBUG\n    org.hibernate.SQL: DEBUG\n
