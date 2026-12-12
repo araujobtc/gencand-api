@@ -15,6 +15,12 @@ Execute os testes com `mvn test` em um ambiente com Maven e Java 25 instalados. 
 - `POST /api/auth/register` e `POST /api/auth/login`.
 - Envie o JWT nas rotas protegidas usando `Authorization: Bearer <accessToken>`.
 
+## E-mail (Brevo)
+
+O envio usa a interface `EmailService`, desacoplando o restante da aplicação do provedor. Para habilitar o SMTP do Brevo, configure `EMAIL_ENABLED=true`, `MAIL_HOST=smtp-relay.brevo.com`, `MAIL_PORT=587`, `MAIL_USERNAME` (login SMTP), `MAIL_PASSWORD` (chave SMTP) e `EMAIL_FROM` (remetente verificado no Brevo). Configure também `FRONTEND_URL` para links enviados por e-mail.
+
+Sem `EMAIL_ENABLED=true`, o envio fica desabilitado e é registrado no log, sem expor o conteúdo da mensagem. Não versione credenciais.
+
 ## Plataformas
 
 - `POST/GET /api/plataformas`, `PUT /api/plataformas/{id}`. Use `GET /api/plataformas?incluirOcultas=true` para consultar também as ocultas e restaurá-las.
@@ -30,8 +36,6 @@ Execute os testes com `mvn test` em um ambiente com Maven e Java 25 instalados. 
 - Plataformas: `TEAMS`, `MEET`, `ZOOM`, `TELEFONE`, `OUTRA` (com `plataformaDetalhe`); link e endereço são opcionais.
 - A criação altera o status da candidatura para `ENTREVISTADA` e registra o histórico.
 - Cada entrevista recebe os lembretes padrão do usuário (inicialmente 1440 minutos, um dia, antes). Use `POST/DELETE /api/candidaturas/{id}/entrevistas/{entrevistaId}/lembretes` para gerenciar lembretes individuais.
-- `PUT /api/configuracoes` aceita `lembretesEntrevistaMinutos`, por exemplo `[10080, 2880, 120]`. Cada valor deve estar entre 1 minuto e 30 dias.
-- Nesta etapa os lembretes são cadastrados e gerenciados; o disparo automático por e-mail/notificação depende da implementação do serviço de notificações.
 
 ## Contatos
 
