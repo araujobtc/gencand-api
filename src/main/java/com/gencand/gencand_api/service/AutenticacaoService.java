@@ -32,6 +32,10 @@ public class AutenticacaoService {
         if (!passwordEncoder.matches(senha, usuario.getSenhaHash())) {
             throw credenciaisInvalidas();
         }
+        if (!usuario.isEmailConfirmado()) {
+            throw new ResponseStatusException(HttpStatus.FORBIDDEN,
+                "Confirme seu e-mail antes de entrar. Se necessário, solicite um novo link de confirmação.");
+        }
         return new LoginResponse(jwtService.gerarToken(usuario.getId(), usuario.getEmail()),
             "Bearer", jwtService.getExpirationMs() / 1000);
     }
