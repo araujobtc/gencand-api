@@ -27,4 +27,5 @@ public class LembreteEntrevista {
     public Entrevista getEntrevista() { return entrevista; }
     public int getMinutosAntes() { return minutosAntes; }
     public boolean isEnviado() { return enviado; }
+    public void setEnviado(boolean enviado) { this.enviado = enviado; }
 }

@@ -17,36 +17,29 @@ Execute os testes com `mvn test` em um ambiente com Maven e Java 25 instalados. 
 
 ## E-mail (Brevo)
 
-O envio usa a interface `EmailService`, desacoplando o restante da aplicação do provedor. Para habilitar o SMTP do Brevo, configure `EMAIL_ENABLED=true`, `MAIL_HOST=smtp-relay.brevo.com`, `MAIL_PORT=587`, `MAIL_USERNAME` (login SMTP), `MAIL_PASSWORD` (chave SMTP) e `EMAIL_FROM` (remetente verificado no Brevo). Configure também `FRONTEND_URL` para links enviados por e-mail.
+O envio usa a interface `EmailService`. Para habilitar o SMTP do Brevo, configure `EMAIL_ENABLED=true`, `MAIL_HOST=smtp-relay.brevo.com`, `MAIL_PORT=587`, `MAIL_USERNAME`, `MAIL_PASSWORD` e `EMAIL_FROM` (remetente verificado). Configure também `FRONTEND_URL`. Sem habilitação, o envio fica desabilitado.
 
-Sem `EMAIL_ENABLED=true`, o envio fica desabilitado e é registrado no log, sem expor o conteúdo da mensagem. Não versione credenciais.
+## Alertas e lembretes
+
+- `GET/PUT /api/configuracoes`: período padrão, lembretes padrão, dias para considerar candidatura parada (1 a 365), frequência de e-mail, frequência de notificação móvel e dia do resumo semanal.
+- O resumo de e-mail é enviado às 9h (horário de Brasília), diariamente ou no dia semanal escolhido, somente se houver candidaturas paradas ou sem status.
+- Candidaturas paradas consideram os status em andamento, exceto banco de talentos, e usam a data de atualização. Candidaturas sem status são listadas independentemente da idade.
+- Os lembretes de entrevistas são verificados a cada minuto e enviados quando atingem o horário configurado. Desativar e-mail nas configurações também pausa os lembretes por e-mail.
+- A frequência móvel é armazenada para a futura aplicação Android; o envio por push ainda não existe.
 
 ## Plataformas
 
-- `POST/GET /api/plataformas`, `PUT /api/plataformas/{id}`. Use `GET /api/plataformas?incluirOcultas=true` para consultar também as ocultas e restaurá-las.
+- `POST/GET /api/plataformas`, `PUT /api/plataformas/{id}`. Use `GET /api/plataformas?incluirOcultas=true` para consultar também as ocultas.
 - `PATCH /api/plataformas/{id}/ocultar` e `/restaurar`.
 - `DELETE /api/plataformas/{id}?estrategia=MANTER_CANDIDATURAS`; estratégias: `OCULTAR_CANDIDATURAS` e `EXCLUIR_CANDIDATURAS`.
-- Ao salvar candidatura sem `plataformaId`, o domínio do link identifica ou cria a plataforma.
 
-## Entrevistas
+## Entrevistas e contatos
 
-- `POST/GET /api/candidaturas/{id}/entrevistas`.
-- `PUT/DELETE /api/candidaturas/{id}/entrevistas/{entrevistaId}`.
-- Tipos: `RH`, `TECNICA`, `GESTOR`, `GRUPO`, `FINAL`, `OUTRA` (com `tipoDetalhe`).
-- Plataformas: `TEAMS`, `MEET`, `ZOOM`, `TELEFONE`, `OUTRA` (com `plataformaDetalhe`); link e endereço são opcionais.
-- A criação altera o status da candidatura para `ENTREVISTADA` e registra o histórico.
-- Cada entrevista recebe os lembretes padrão do usuário (inicialmente 1440 minutos, um dia, antes). Use `POST/DELETE /api/candidaturas/{id}/entrevistas/{entrevistaId}/lembretes` para gerenciar lembretes individuais.
+- `/api/candidaturas/{id}/entrevistas`: criar, listar, editar, excluir e gerenciar lembretes.
+- `/api/candidaturas/{id}/contatos`: listar, vincular, sugerir, editar e desvincular contatos.
 
-## Contatos
+## Painel e candidaturas
 
-- `GET/POST /api/candidaturas/{id}/contatos`: lista e vincula um contato novo ou existente.
-- `GET /api/candidaturas/{id}/contatos/sugestoes?q=nome`: sugere contatos já cadastrados pela usuária.
-- `PUT/DELETE /api/candidaturas/{id}/contatos/{contatoId}`: atualiza os dados da pessoa e a observação daquela candidatura, ou remove somente o vínculo.
-- Uma pessoa é reutilizada entre candidaturas; quando o e-mail já existe para a usuária, o cadastro reaproveita esse contato. A observação pertence ao vínculo, não à pessoa.
-
-## Configurações, painel e candidaturas
-
-- `GET/PUT /api/configuracoes`: período padrão (`MES`, `SEMESTRE`, `ANO`) e lembretes padrão de entrevistas.
 - `GET /api/painel`: totais por status, entrevistas realizadas e candidaturas em andamento.
 - `/api/candidaturas`: CRUD, filtros por status, plataforma e período, histórico de status, ocultação e atualização da data de verificação.
 

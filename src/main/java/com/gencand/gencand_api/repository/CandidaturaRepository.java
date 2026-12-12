@@ -1,6 +1,7 @@
 package com.gencand.gencand_api.repository;
 
 import com.gencand.gencand_api.entity.Candidatura;
+import com.gencand.gencand_api.entity.StatusCandidatura;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.JpaSpecificationExecutor;
 import org.springframework.data.jpa.repository.EntityGraph;
@@ -8,6 +9,7 @@ import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
+import java.time.Instant;
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
@@ -25,6 +27,15 @@ public interface CandidaturaRepository extends JpaRepository<Candidatura, UUID>,
     boolean existsByIdAndUsuarioId(UUID id, UUID usuarioId);
     long countByUsuarioIdAndOcultaFalse(UUID usuarioId);
     List<Candidatura> findByPlataformaIdAndUsuarioId(UUID plataformaId, UUID usuarioId);
+
+    @Query("select c from Candidatura c where c.usuario.id = :usuarioId and c.oculta = false " +
+        "and c.dataAtualizacao <= :limite and c.status in :statuses order by c.dataAtualizacao asc")
+    List<Candidatura> buscarParadas(@Param("usuarioId") UUID usuarioId,
+        @Param("limite") Instant limite, @Param("statuses") List<StatusCandidatura> statuses);
+
+    @Query("select c from Candidatura c where c.usuario.id = :usuarioId and c.oculta = false " +
+        "and c.status is null order by c.dataCandidatura asc")
+    List<Candidatura> buscarSemStatus(@Param("usuarioId") UUID usuarioId);
 
     @Query("select c.status, count(c.id) from Candidatura c " +
         "where c.usuario.id = :usuarioId and c.oculta = false group by c.status")
