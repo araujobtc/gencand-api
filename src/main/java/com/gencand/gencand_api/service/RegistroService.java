@@ -2,6 +2,9 @@ package com.gencand.gencand_api.service;
 
 import com.gencand.gencand_api.entity.Usuario;
 import com.gencand.gencand_api.repository.UsuarioRepository;
+import com.gencand.gencand_api.repository.PlataformaRepository;
+import com.gencand.gencand_api.entity.Plataforma;
+import java.util.List;
 import org.springframework.http.HttpStatus;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
@@ -14,12 +17,14 @@ public class RegistroService {
     private final UsuarioRepository usuarios;
     private final PasswordEncoder encoder;
     private final ConfirmacaoEmailService confirmacaoEmail;
+    private final PlataformaRepository plataformas;
 
     public RegistroService(UsuarioRepository usuarios, PasswordEncoder encoder,
-                           ConfirmacaoEmailService confirmacaoEmail) {
+                           ConfirmacaoEmailService confirmacaoEmail, PlataformaRepository plataformas) {
         this.usuarios = usuarios;
         this.encoder = encoder;
         this.confirmacaoEmail = confirmacaoEmail;
+        this.plataformas = plataformas;
     }
 
     @Transactional
@@ -29,6 +34,26 @@ public class RegistroService {
             throw new ResponseStatusException(HttpStatus.CONFLICT, "E-mail já cadastrado.");
         }
         Usuario usuario = usuarios.save(new Usuario(normalizado, encoder.encode(senha)));
+        criarPlataformasPadrao(usuario);
         confirmacaoEmail.enviarConfirmacao(usuario, ipOrigem);
+    }
+
+    private void criarPlataformasPadrao(Usuario usuario) {
+        List<String[]> padrao = List.of(
+            new String[]{"Gupy", "gupy.io"},
+            new String[]{"LinkedIn", "linkedin.com"},
+            new String[]{"Vagas.com", "vagas.com.br"},
+            new String[]{"Glassdoor", "glassdoor.com"},
+            new String[]{"Indeed", "indeed.com"},
+            new String[]{"InHire", "inhire.com.br"}
+        );
+        for (String[] dados : padrao) {
+            Plataforma plataforma = new Plataforma();
+            plataforma.setUsuario(usuario);
+            plataforma.setNome(dados[0]);
+            plataforma.setDominio(dados[1]);
+            plataforma.setLink("https://" + dados[1]);
+            plataformas.save(plataforma);
+        }
     }
 }

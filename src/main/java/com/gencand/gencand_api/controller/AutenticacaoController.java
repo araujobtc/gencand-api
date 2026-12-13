@@ -1,6 +1,7 @@
 package com.gencand.gencand_api.controller;
 
 import com.gencand.gencand_api.dto.request.ConfirmarEmailRequest;
+import com.gencand.gencand_api.dto.request.AlterarEmailRequest;
 import com.gencand.gencand_api.dto.request.LoginRequest;
 import com.gencand.gencand_api.dto.request.ReenviarConfirmacaoRequest;
 import com.gencand.gencand_api.dto.response.LoginResponse;
@@ -9,6 +10,8 @@ import com.gencand.gencand_api.service.ConfirmacaoEmailService;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.validation.Valid;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
+import java.util.UUID;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.Map;
@@ -30,6 +33,14 @@ public class AutenticacaoController {
                                                 HttpServletRequest httpRequest) {
         return ResponseEntity.ok(autenticacaoService.autenticar(
             request.email(), request.senha(), httpRequest.getRemoteAddr()));
+    }
+
+    @PostMapping("/change-email")
+    public ResponseEntity<Map<String, String>> alterarEmail(@AuthenticationPrincipal UUID usuarioId,
+        @Valid @RequestBody AlterarEmailRequest request, HttpServletRequest httpRequest) {
+        confirmacaoEmailService.solicitarAlteracaoEmail(usuarioId, request.email(), httpRequest.getRemoteAddr());
+        return ResponseEntity.accepted().body(Map.of("mensagem",
+            "Enviamos um link para o novo endereço. Seu e-mail atual continuará ativo até a confirmação."));
     }
 
     @PostMapping("/confirm-email")
