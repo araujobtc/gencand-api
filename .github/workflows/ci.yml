@@ -1,0 +1,48 @@
+name: CI
+
+on:
+  push:
+    branches:
+      - feature/bootstrap-backend
+  pull_request:
+    branches:
+      - feature/bootstrap-backend
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_DB: gencand
+          POSTGRES_USER: gencand
+          POSTGRES_PASSWORD: gencand
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U gencand -d gencand"
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+    steps:
+      - name: Baixar código
+        uses: actions/checkout@v4
+      - name: Configurar Java 25
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '25'
+          cache: maven
+      - name: Executar testes e verificações
+        run: mvn --batch-mode --no-transfer-progress verify
+        env:
+          DATABASE_URL: jdbc:postgresql://localhost:5432/gencand
+          DATABASE_USER: gencand
+          DATABASE_PASSWORD: gencand
+          JWT_SECRET: dGVzdGUtY2hhdmUtY29tLWFvLW1lbm9zLTMyLWJ5dGVzLW5lc3RlLWNp
+          EMAIL_ENABLED: 'false'

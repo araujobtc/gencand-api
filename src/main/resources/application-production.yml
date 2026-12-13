@@ -1,1 +1,4 @@
-logging:\n  level:\n    root: WARN\n    com.gencand: INFO\n
+logging:
+  level:
+    root: WARN
+    com.gencand: INFO

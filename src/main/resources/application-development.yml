@@ -1,1 +1,4 @@
-logging:\n  level:\n    com.gencand: DEBUG\n    org.hibernate.SQL: DEBUG\n
+logging:
+  level:
+    com.gencand: DEBUG
+    org.hibernate.SQL: DEBUG
