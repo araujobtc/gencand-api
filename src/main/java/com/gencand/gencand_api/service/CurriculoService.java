@@ -26,7 +26,13 @@ public class CurriculoService {
   }catch(IOException e){throw new ResponseStatusException(HttpStatus.BAD_REQUEST,"Não foi possível ler o arquivo enviado.");}
  }
  @Transactional(readOnly=true) public Curriculo baixar(UUID uid,UUID id){return curriculos.findByIdAndUsuarioId(id,uid).orElseThrow(()->new ResponseStatusException(HttpStatus.NOT_FOUND,"Currículo não encontrado."));}
- @Transactional public CurriculoResponse principal(UUID uid,UUID id){Curriculo c=baixar(uid,id);curriculos.findByUsuarioIdAndPrincipalTrue(uid).ifPresent(atual->atual.setPrincipal(false));c.setPrincipal(true);return dto(c);}
+ @Transactional public CurriculoResponse principal(UUID uid,UUID id){
+  Curriculo alvo=curriculos.findByIdAndUsuarioId(id,uid).orElseThrow(()->new ResponseStatusException(HttpStatus.NOT_FOUND,"Currículo não encontrado."));
+  curriculos.findByUsuarioIdAndPrincipalTrue(uid).ifPresent(atual->atual.setPrincipal(false));
+  curriculos.flush();
+  alvo.setPrincipal(true);
+  return dto(alvo);
+ }
  @Transactional public void excluir(UUID uid,UUID id){curriculos.delete(baixar(uid,id));}
  private CurriculoResponse dto(Curriculo c){return new CurriculoResponse(c.getId(),c.getNome(),c.isPrincipal());}
 }
