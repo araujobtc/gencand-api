@@ -15,9 +15,9 @@ Execute os testes com `mvn test` em um ambiente com Maven e Java 25 instalados. 
 - `POST /api/auth/register`: cria a conta e envia o link de confirmação.
 - `POST /api/auth/confirm-email`: confirma o e-mail com token de uso único, válido por 24 horas.
 - `POST /api/auth/resend-confirmation`: reenvia a confirmação sem revelar se existe conta pendente.
-- `POST /api/auth/login`: só emite JWT após a confirmação; após cinco falhas para a mesma conta em 15 minutos, bloqueia a conta por 15 minutos. Também limita a 20 falhas por IP no mesmo intervalo.
+- `POST /api/auth/login`: só emite JWT após a confirmação. Cinco falhas para a mesma conta em uma janela de 15 minutos bloqueiam novas tentativas para a conta por 15 minutos; 20 falhas do mesmo IP na janela também bloqueiam esse IP. O controle persiste no PostgreSQL e guarda somente hashes das chaves de conta/IP.
 - `POST /api/auth/forgot-password`: solicita recuperação sem revelar se o e-mail está cadastrado.
-- `POST /api/auth/reset-password`: recebe token e nova senha; o link expira em 15 minutos e é de uso único. A redefinição invalida os JWTs emitidos anteriormente para a conta.
+- `POST /api/auth/reset-password`: recebe token e nova senha; o link expira em 15 minutos e é de uso único. A redefinição incrementa a versão de sessão do usuário e invalida os JWTs anteriores.
 - Tokens de confirmação e recuperação são armazenados somente como hash SHA-256. Há limites de envio por IP e conta.
 
 ## Currículos

@@ -7,7 +7,6 @@ import com.gencand.gencand_api.security.JwtService;
 import org.springframework.http.HttpStatus;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
-import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.server.ResponseStatusException;
 
 import java.util.Locale;
@@ -28,7 +27,6 @@ public class AutenticacaoService {
         this.tentativas = tentativas;
     }
 
-    @Transactional
     public LoginResponse autenticar(String email, String senha, String ip) {
         String normalizado = email.trim().toLowerCase(Locale.ROOT);
         if (tentativas.estaBloqueado(normalizado, ip)) {
@@ -38,6 +36,7 @@ public class AutenticacaoService {
 
         Optional<Usuario> encontrado = usuarios.findByEmailIgnoreCase(normalizado);
         if (encontrado.isEmpty() || !passwordEncoder.matches(senha, encontrado.get().getSenhaHash())) {
+            // Este registro precisa confirmar mesmo quando a autenticação termina em 401.
             tentativas.registrarFalha(normalizado, ip);
             throw credenciaisInvalidas();
         }
