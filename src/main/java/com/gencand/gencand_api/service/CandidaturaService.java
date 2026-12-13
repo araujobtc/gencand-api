@@ -12,6 +12,7 @@ import com.gencand.gencand_api.repository.CandidaturaRepository;
 import com.gencand.gencand_api.repository.HistoricoStatusRepository;
 import com.gencand.gencand_api.repository.PlataformaRepository;
 import com.gencand.gencand_api.repository.UsuarioRepository;
+import com.gencand.gencand_api.util.ValidacaoUrl;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.domain.Specification;
@@ -133,7 +134,7 @@ public class CandidaturaService {
     private void aplicarDados(Candidatura candidatura, UUID usuarioId, CandidaturaRequest request) {
         candidatura.setTitulo(request.titulo().trim());
         candidatura.setEmpresa(request.empresa().trim());
-        candidatura.setLink(normalizar(request.link()));
+        candidatura.setLink(ValidacaoUrl.validarLink(request.link()));
         candidatura.setObservacao(normalizar(request.observacao()));
         candidatura.setDataCandidatura(request.dataCandidatura() == null
             ? LocalDate.now(ZoneId.of("America/Sao_Paulo")) : request.dataCandidatura());

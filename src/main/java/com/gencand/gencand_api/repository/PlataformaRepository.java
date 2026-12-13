@@ -10,6 +10,7 @@ public interface PlataformaRepository extends JpaRepository<Plataforma, UUID> {
     List<Plataforma> findByUsuarioIdOrderByNomeAsc(UUID usuarioId);
     List<Plataforma> findByUsuarioIdAndOcultaFalseOrderByNomeAsc(UUID usuarioId);
     boolean existsByUsuarioIdAndNomeIgnoreCase(UUID usuarioId, String nome);
+    Optional<Plataforma> findByUsuarioIdAndNomeIgnoreCase(UUID usuarioId, String nome);
     boolean existsByIdAndUsuarioId(UUID id, UUID usuarioId);
     Optional<Plataforma> findByUsuarioIdAndDominioIgnoreCase(UUID usuarioId, String dominio);
     Optional<Plataforma> findByIdAndUsuarioId(UUID id, UUID usuarioId);

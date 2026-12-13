@@ -6,6 +6,7 @@ import com.gencand.gencand_api.entity.Plataforma;
 import com.gencand.gencand_api.repository.CandidaturaRepository;
 import com.gencand.gencand_api.repository.PlataformaRepository;
 import com.gencand.gencand_api.repository.UsuarioRepository;
+import com.gencand.gencand_api.util.ValidacaoUrl;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -90,8 +91,9 @@ public class PlataformaService {
 
     private void aplicar(Plataforma plataforma, PlataformaRequest request) {
         plataforma.setNome(request.nome().trim());
-        plataforma.setDominio(DominioPlataforma.canonico(normalizar(request.dominio())));
-        plataforma.setLink(normalizar(request.link()));
+        String dominioValidado = ValidacaoUrl.validarDominio(request.dominio());
+        plataforma.setDominio(DominioPlataforma.extrair(dominioValidado));
+        plataforma.setLink(ValidacaoUrl.validarLink(request.link()));
         plataforma.setObservacao(normalizar(request.observacao()));
     }
 

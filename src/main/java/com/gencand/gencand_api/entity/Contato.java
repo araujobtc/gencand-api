@@ -24,7 +24,7 @@ public class Contato {
     @Column(name = "linkedin")
     private String linkedin;
 
-    protected Contato() {}
+    public Contato() {}
     public UUID getId() { return id; }
     public Usuario getUsuario() { return usuario; }
     public void setUsuario(Usuario usuario) { this.usuario = usuario; }

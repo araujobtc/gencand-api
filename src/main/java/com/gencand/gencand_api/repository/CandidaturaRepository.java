@@ -24,6 +24,7 @@ public interface CandidaturaRepository extends JpaRepository<Candidatura, UUID>,
     Optional<Candidatura> findByIdAndUsuarioIdAndOcultaFalse(UUID id, UUID usuarioId);
 
     Optional<Candidatura> findByIdAndUsuarioId(UUID id, UUID usuarioId);
+    List<Candidatura> findByUsuarioId(UUID usuarioId);
     boolean existsByIdAndUsuarioId(UUID id, UUID usuarioId);
     long countByUsuarioIdAndOcultaFalse(UUID usuarioId);
     List<Candidatura> findByPlataformaIdAndUsuarioId(UUID plataformaId, UUID usuarioId);
@@ -46,4 +47,10 @@ public interface CandidaturaRepository extends JpaRepository<Candidatura, UUID>,
         "where c.usuario_id = :usuarioId and c.oculta = false " +
         "and e.data_hora <= CURRENT_TIMESTAMP", nativeQuery = true)
     long contarEntrevistasRealizadas(@Param("usuarioId") UUID usuarioId);
+
+    @Query("select c.status, count(c.id) from Candidatura c where c.usuario.id = :usuarioId " +
+        "and c.oculta = false and c.dataCandidatura between :inicio and :fim group by c.status")
+    List<Object[]> resumirPorStatus(@Param("usuarioId") UUID usuarioId,
+        @Param("inicio") java.time.LocalDate inicio, @Param("fim") java.time.LocalDate fim);
+
 }

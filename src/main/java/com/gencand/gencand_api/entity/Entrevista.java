@@ -29,7 +29,7 @@ public class Entrevista {
     @Column(name = "endereco")
     private String endereco;
 
-    protected Entrevista() {}
+    public Entrevista() {}
     public UUID getId() { return id; }
     public Candidatura getCandidatura() { return candidatura; }
     public void setCandidatura(Candidatura candidatura) { this.candidatura = candidatura; }
