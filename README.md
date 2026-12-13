@@ -15,10 +15,10 @@ Execute os testes com `mvn test` em um ambiente com Maven e Java 25 instalados. 
 - `POST /api/auth/register`: cria a conta e envia o link de confirmação.
 - `POST /api/auth/confirm-email`: confirma o e-mail com token de uso único, válido por 24 horas.
 - `POST /api/auth/resend-confirmation`: reenvia a confirmação sem revelar se existe conta pendente.
-- `POST /api/auth/login`: só emite JWT após confirmação.
+- `POST /api/auth/login`: só emite JWT após a confirmação; após cinco falhas para a mesma conta em 15 minutos, bloqueia a conta por 15 minutos. Também limita a 20 falhas por IP no mesmo intervalo.
 - `POST /api/auth/forgot-password`: solicita recuperação sem revelar se o e-mail está cadastrado.
-- `POST /api/auth/reset-password`: recebe token e nova senha; o link expira em 15 minutos e é de uso único.
-- Tokens são armazenados somente como hash SHA-256. Há limites de envio por IP e conta.
+- `POST /api/auth/reset-password`: recebe token e nova senha; o link expira em 15 minutos e é de uso único. A redefinição invalida os JWTs emitidos anteriormente para a conta.
+- Tokens de confirmação e recuperação são armazenados somente como hash SHA-256. Há limites de envio por IP e conta.
 
 ## Currículos
 
@@ -42,7 +42,7 @@ O envio usa a interface `EmailService`. Configure `EMAIL_ENABLED=true`, `MAIL_HO
 
 ## Alertas e lembretes
 
-- `GET/PUT /api/configuracoes`: período padrão, lembretes padrão, dias para considerar candidatura parada (1 a 365), frequência de e-mail, frequência móvel e dia do resumo semanal.
+- `GET/PUT /api/configuracoes`: período padrão, lembretes padrão, dias para considerar candidatura parada, frequência de e-mail, frequência móvel e dia do resumo semanal.
 - O resumo é enviado às 9h (horário de Brasília), diariamente ou no dia semanal escolhido, somente se houver candidaturas paradas ou sem status.
 - Candidaturas paradas consideram status em andamento, exceto banco de talentos, e usam a data de atualização. Candidaturas sem status são listadas independentemente da idade.
 - Lembretes de entrevistas são verificados a cada minuto. Desativar e-mail nas configurações também pausa os lembretes por e-mail.
@@ -51,12 +51,12 @@ O envio usa a interface `EmailService`. Configure `EMAIL_ENABLED=true`, `MAIL_HO
 ## Plataformas, entrevistas e contatos
 
 - `/api/plataformas`: cadastro, edição, ocultação, restauração, exclusão e reconhecimento de domínio.
-- `/api/candidaturas/{id}/entrevistas`: criar, listar, editar, excluir e gerenciar lembretes.
-- `/api/candidaturas/{id}/contatos`: listar, vincular, sugerir, editar e desvincular contatos.
+- `/api/candidaturas/{id}/entrevistas`: entrevistas e lembretes.
+- `/api/candidaturas/{id}/contatos`: contatos por candidatura.
 
 ## Painel e candidaturas
 
 - `GET /api/painel`: totais por status, entrevistas realizadas e candidaturas em andamento.
-- `/api/candidaturas`: CRUD, filtros por status, plataforma e período, histórico de status, ocultação e atualização da data de verificação.
+- `/api/candidaturas`: CRUD, filtros, histórico de status, ocultação e atualização da data de verificação.
 
 Todas as operações autenticadas são limitadas aos dados da usuária.

@@ -20,6 +20,8 @@ public class Usuario {
     private String senhaHash;
     @Column(name = "email_confirmado", nullable = false)
     private boolean emailConfirmado = false;
+    @Column(name = "versao_token", nullable = false)
+    private int versaoToken = 0;
     @Column(name = "periodo_padrao", nullable = false, length = 20)
     private String periodoPadrao = "SEMESTRE";
     @Column(name = "dias_para_parada", nullable = false)
@@ -44,6 +46,8 @@ public class Usuario {
     public void setSenhaHash(String v) { senhaHash = v; }
     public boolean isEmailConfirmado() { return emailConfirmado; }
     public void setEmailConfirmado(boolean v) { emailConfirmado = v; }
+    public int getVersaoToken() { return versaoToken; }
+    public void incrementarVersaoToken() { versaoToken++; }
     public String getPeriodoPadrao() { return periodoPadrao; }
     public void setPeriodoPadrao(String v) { periodoPadrao = v; }
     public int getDiasParaParada() { return diasParaParada; }

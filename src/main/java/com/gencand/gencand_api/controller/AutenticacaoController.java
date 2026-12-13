@@ -26,8 +26,10 @@ public class AutenticacaoController {
     }
 
     @PostMapping("/login")
-    public ResponseEntity<LoginResponse> login(@Valid @RequestBody LoginRequest request) {
-        return ResponseEntity.ok(autenticacaoService.autenticar(request.email(), request.senha()));
+    public ResponseEntity<LoginResponse> login(@Valid @RequestBody LoginRequest request,
+                                                HttpServletRequest httpRequest) {
+        return ResponseEntity.ok(autenticacaoService.autenticar(
+            request.email(), request.senha(), httpRequest.getRemoteAddr()));
     }
 
     @PostMapping("/confirm-email")

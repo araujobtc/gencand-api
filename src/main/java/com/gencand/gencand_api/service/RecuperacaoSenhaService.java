@@ -30,7 +30,7 @@ public class RecuperacaoSenhaService {
  }
  @Transactional public void redefinir(String puro,String novaSenha){
   TokenUsuario token=tokens.findByTokenHashAndTipoAndUsadoFalse(hash(puro),TIPO).filter(t->t.getExpiraEm().isAfter(Instant.now())).orElseThrow(()->new ResponseStatusException(HttpStatus.BAD_REQUEST,"Link de recuperação inválido ou expirado."));
-  Usuario u=token.getUsuario();u.setSenhaHash(encoder.encode(novaSenha));usuarios.save(u);
+  Usuario u=token.getUsuario();u.setSenhaHash(encoder.encode(novaSenha));u.incrementarVersaoToken();usuarios.save(u);
   tokens.findByUsuarioIdAndTipoAndUsadoFalse(u.getId(),TIPO).forEach(t->t.setUsado(true));
  }
  private String hash(String v){try{return HexFormat.of().formatHex(MessageDigest.getInstance("SHA-256").digest(v.getBytes(StandardCharsets.UTF_8)));}catch(Exception e){throw new IllegalStateException("Falha ao gerar hash do token.",e);}}

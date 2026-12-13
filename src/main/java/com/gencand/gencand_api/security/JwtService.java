@@ -33,10 +33,15 @@ public class JwtService {
     }
 
     public String gerarToken(UUID usuarioId, String email) {
+        return gerarToken(usuarioId, email, 0);
+    }
+
+    public String gerarToken(UUID usuarioId, String email, int versaoToken) {
         Instant agora = Instant.now();
         return Jwts.builder()
             .subject(usuarioId.toString())
             .claim("email", email)
+            .claim("versaoToken", versaoToken)
             .issuedAt(Date.from(agora))
             .expiration(Date.from(agora.plusMillis(expirationMs)))
             .signWith(key)

@@ -1,5 +1,7 @@
 package com.gencand.gencand_api.security;
 
+import com.gencand.gencand_api.entity.Usuario;
+import com.gencand.gencand_api.repository.UsuarioRepository;
 import io.jsonwebtoken.Claims;
 import io.jsonwebtoken.JwtException;
 import jakarta.servlet.FilterChain;
@@ -18,9 +20,11 @@ import java.util.UUID;
 @Component
 public class JwtAuthenticationFilter extends OncePerRequestFilter {
     private final JwtService jwtService;
+    private final UsuarioRepository usuarios;
 
-    public JwtAuthenticationFilter(JwtService jwtService) {
+    public JwtAuthenticationFilter(JwtService jwtService, UsuarioRepository usuarios) {
         this.jwtService = jwtService;
+        this.usuarios = usuarios;
     }
 
     @Override
@@ -32,8 +36,17 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
             try {
                 Claims claims = jwtService.validarToken(token);
                 UUID usuarioId = UUID.fromString(claims.getSubject());
-                var authentication = UsernamePasswordAuthenticationToken.authenticated(usuarioId, null, List.of());
-                SecurityContextHolder.getContext().setAuthentication(authentication);
+                Usuario usuario = usuarios.findById(usuarioId).orElse(null);
+                Number versaoToken = claims.get("versaoToken", Number.class);
+                int versaoDoToken = versaoToken == null ? 0 : versaoToken.intValue();
+
+                if (usuario != null && usuario.getVersaoToken() == versaoDoToken) {
+                    var authentication = UsernamePasswordAuthenticationToken.authenticated(
+                        usuarioId, null, List.of());
+                    SecurityContextHolder.getContext().setAuthentication(authentication);
+                } else {
+                    SecurityContextHolder.clearContext();
+                }
             } catch (JwtException | IllegalArgumentException exception) {
                 SecurityContextHolder.clearContext();
             }
