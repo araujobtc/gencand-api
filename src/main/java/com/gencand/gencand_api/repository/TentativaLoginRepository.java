@@ -6,6 +6,7 @@ import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 
+import java.time.Instant;
 import java.util.Collection;
 
 public interface TentativaLoginRepository extends JpaRepository<TentativaLogin, String> {
@@ -33,4 +34,8 @@ public interface TentativaLoginRepository extends JpaRepository<TentativaLogin, 
     @Modifying
     @Query("delete from TentativaLogin t where t.chave in :chaves")
     void limpar(@Param("chaves") Collection<String> chaves);
+
+    @Modifying
+    @Query("delete from TentativaLogin t where t.inicioJanela < :limite and (t.bloqueadoAte is null or t.bloqueadoAte < :agora)")
+    int excluirAntigas(@Param("limite") Instant limite, @Param("agora") Instant agora);
 }

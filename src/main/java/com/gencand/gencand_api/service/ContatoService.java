@@ -99,6 +99,14 @@ public class ContatoService {
     }
 
     @Transactional
+    public ContatoResponse atualizarObservacao(UUID usuarioId, UUID candidaturaId, UUID contatoId, String observacao) {
+        validarCandidatura(usuarioId, candidaturaId);
+        CandidaturaContato vinculo = obterVinculo(candidaturaId, contatoId);
+        vinculo.setObservacao(normalizar(observacao));
+        return ContatoResponse.de(vinculo);
+    }
+
+    @Transactional
     public void desvincular(UUID usuarioId, UUID candidaturaId, UUID contatoId) {
         validarCandidatura(usuarioId, candidaturaId);
         vinculos.delete(obterVinculo(candidaturaId, contatoId));

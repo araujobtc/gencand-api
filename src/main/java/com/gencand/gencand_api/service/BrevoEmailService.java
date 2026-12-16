@@ -2,29 +2,47 @@ package com.gencand.gencand_api.service;
 
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
-import org.springframework.mail.SimpleMailMessage;
-import org.springframework.mail.javamail.JavaMailSender;
+import org.springframework.http.MediaType;
 import org.springframework.stereotype.Service;
+import org.springframework.web.client.RestClient;
 
-@Service
+import java.util.List;
+import java.util.Map;
+
+@Service("emailProvider")
 @ConditionalOnProperty(name = "app.email.enabled", havingValue = "true")
 public class BrevoEmailService implements EmailService {
-    private final JavaMailSender remetente;
-    private final String emailOrigem;
+    private final RestClient client = RestClient.create();
+    private final String apiUrl;
+    private final String apiKey;
+    private final String remetente;
+    private final String nomeRemetente;
 
-    public BrevoEmailService(JavaMailSender remetente,
-        @Value("${app.email.from}") String emailOrigem) {
+    public BrevoEmailService(
+        @Value("${app.brevo.url}") String apiUrl,
+        @Value("${app.brevo.api-key:}") String apiKey,
+        @Value("${app.email.from:}") String remetente,
+        @Value("${app.brevo.sender-name:GenCand}") String nomeRemetente
+    ) {
+        this.apiUrl = apiUrl;
+        this.apiKey = apiKey;
         this.remetente = remetente;
-        this.emailOrigem = emailOrigem;
+        this.nomeRemetente = nomeRemetente;
     }
 
     @Override
     public void enviar(String destinatario, String assunto, String mensagem) {
-        SimpleMailMessage email = new SimpleMailMessage();
-        email.setFrom(emailOrigem);
-        email.setTo(destinatario);
-        email.setSubject(assunto);
-        email.setText(mensagem);
-        remetente.send(email);
+        if (apiKey.isBlank() || remetente.isBlank()) {
+            throw new IllegalStateException("Configure BREVO_API_KEY e EMAIL_FROM para enviar e-mails.");
+        }
+        Map<String, Object> payload = Map.of(
+            "sender", Map.of("name", nomeRemetente, "email", remetente),
+            "to", List.of(Map.of("email", destinatario)),
+            "subject", assunto,
+            "textContent", mensagem
+        );
+        client.post().uri(apiUrl).header("api-key", apiKey)
+            .contentType(MediaType.APPLICATION_JSON).body(payload)
+            .retrieve().toBodilessEntity();
     }
 }

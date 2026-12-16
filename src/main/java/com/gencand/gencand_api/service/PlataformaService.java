@@ -50,6 +50,11 @@ public class PlataformaService {
         return resultado.stream().map(PlataformaResponse::de).toList();
     }
 
+    @Transactional(readOnly = true)
+    public PlataformaResponse buscar(UUID usuarioId, UUID plataformaId) {
+        return PlataformaResponse.de(obter(usuarioId, plataformaId));
+    }
+
     @Transactional
     public PlataformaResponse atualizar(UUID usuarioId, UUID plataformaId, PlataformaRequest request) {
         Plataforma plataforma = obter(usuarioId, plataformaId);

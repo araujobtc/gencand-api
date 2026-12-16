@@ -23,10 +23,8 @@ public class PlataformaController {
     }
 
     @PostMapping
-    public ResponseEntity<PlataformaResponse> criar(
-        @AuthenticationPrincipal UUID usuarioId,
-        @Valid @RequestBody PlataformaRequest request
-    ) {
+    public ResponseEntity<PlataformaResponse> criar(@AuthenticationPrincipal UUID usuarioId,
+        @Valid @RequestBody PlataformaRequest request) {
         return ResponseEntity.status(HttpStatus.CREATED).body(plataformaService.criar(usuarioId, request));
     }
 
@@ -34,6 +32,11 @@ public class PlataformaController {
     public List<PlataformaResponse> listar(@AuthenticationPrincipal UUID usuarioId,
         @RequestParam(defaultValue = "false") boolean incluirOcultas) {
         return plataformaService.listar(usuarioId, incluirOcultas);
+    }
+
+    @GetMapping("/{id}")
+    public PlataformaResponse buscar(@AuthenticationPrincipal UUID usuarioId, @PathVariable UUID id) {
+        return plataformaService.buscar(usuarioId, id);
     }
 
     @PutMapping("/{id}")

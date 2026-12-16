@@ -2,10 +2,14 @@ package com.gencand.gencand_api;
 
 import org.springframework.boot.SpringApplication;
 import org.springframework.boot.autoconfigure.SpringBootApplication;
+import org.springframework.scheduling.annotation.EnableAsync;
 import org.springframework.scheduling.annotation.EnableScheduling;
 
 @SpringBootApplication
 @EnableScheduling
+@EnableAsync
 public class GencandApiApplication {
-    public static void main(String[] args) { SpringApplication.run(GencandApiApplication.class, args); }
+    public static void main(String[] args) {
+        SpringApplication.run(GencandApiApplication.class, args);
+    }
 }

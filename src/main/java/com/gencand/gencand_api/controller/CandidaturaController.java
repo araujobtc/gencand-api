@@ -9,8 +9,8 @@ import com.gencand.gencand_api.service.CandidaturaService;
 import jakarta.validation.Valid;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
-import org.springframework.data.web.PageableDefault;
 import org.springframework.data.domain.Sort;
+import org.springframework.data.web.PageableDefault;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
@@ -76,7 +76,7 @@ public class CandidaturaController {
         candidaturaService.ocultar(usuarioId, id, false);
     }
 
-    @PatchMapping("/{id}/verifiquei-hoje")
+    @PatchMapping({"/{id}/verifiquei-hoje", "/{id}/verificar"})
     public CandidaturaResponse verificarHoje(@AuthenticationPrincipal UUID usuarioId, @PathVariable UUID id) {
         return candidaturaService.verificarHoje(usuarioId, id);
     }
@@ -87,7 +87,7 @@ public class CandidaturaController {
         return candidaturaService.atualizarStatus(usuarioId, id, request);
     }
 
-    @GetMapping("/{id}/historico-status")
+    @GetMapping({"/{id}/historico-status", "/{id}/historico"})
     public List<HistoricoStatusResponse> historico(@AuthenticationPrincipal UUID usuarioId, @PathVariable UUID id) {
         return candidaturaService.historico(usuarioId, id);
     }

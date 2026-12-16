@@ -5,7 +5,7 @@ import org.slf4j.LoggerFactory;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.stereotype.Service;
 
-@Service
+@Service("emailProvider")
 @ConditionalOnProperty(name = "app.email.enabled", havingValue = "false", matchIfMissing = true)
 public class EmailDesabilitadoService implements EmailService {
     private static final Logger log = LoggerFactory.getLogger(EmailDesabilitadoService.class);

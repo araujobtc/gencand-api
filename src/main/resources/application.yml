@@ -2,41 +2,64 @@ server:
   port: ${PORT:8080}
   shutdown: graceful
   forward-headers-strategy: framework
+  error:
+    include-exception: false
+    include-stacktrace: never
+
 spring:
   application:
     name: gencand-api
   datasource:
-    url: ${DATABASE_URL:jdbc:postgresql://localhost:5432/gencand}
-    username: ${DATABASE_USER:gencand}
-    password: ${DATABASE_PASSWORD:gencand}
+    url: ${DATABASE_URL}
+    username: ${DATABASE_USER}
+    password: ${DATABASE_PASSWORD}
     driver-class-name: org.postgresql.Driver
     hikari:
       maximum-pool-size: 5
       minimum-idle: 1
+      idle-timeout: 120000
+      max-lifetime: 540000
+      connection-timeout: 30000
   jpa:
     open-in-view: false
     hibernate:
       ddl-auto: validate
     properties:
       hibernate.jdbc.time_zone: UTC
+  flyway:
+    enabled: true
+    locations: classpath:db/migration
+    baseline-on-migrate: true
+    baseline-version: "1"
   servlet:
     multipart:
       max-file-size: 5MB
       max-request-size: 6MB
-  mail:
-    host: ${MAIL_HOST:smtp-relay.brevo.com}
-    port: ${MAIL_PORT:587}
-    username: ${MAIL_USERNAME:}
-    password: ${MAIL_PASSWORD:}
-    properties:
-      mail.smtp.auth: true
-      mail.smtp.starttls.enable: true
+
 security:
   jwt:
     secret: ${JWT_SECRET}
     expiration-ms: ${JWT_EXPIRATION_MS:3600000}
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health
+  endpoint:
+    health:
+      probes:
+        enabled: true
+      show-details: never
+
 app:
   email:
     enabled: ${EMAIL_ENABLED:false}
     from: ${EMAIL_FROM:}
     frontend-url: ${FRONTEND_URL:http://localhost:5173}
+  brevo:
+    url: ${BREVO_API_URL:https://api.brevo.com/v3/smtp/email}
+    api-key: ${BREVO_API_KEY:}
+    sender-name: ${BREVO_SENDER_NAME:GenCand}
+    timeout-connect: ${BREVO_TIMEOUT_CONNECT:5s}
+    timeout-read: ${BREVO_TIMEOUT_READ:10s}

@@ -18,7 +18,9 @@ import java.util.UUID;
 public class ContatoController {
     private final ContatoService service;
 
-    public ContatoController(ContatoService service) { this.service = service; }
+    public ContatoController(ContatoService service) {
+        this.service = service;
+    }
 
     @GetMapping
     public List<ContatoResponse> listar(@AuthenticationPrincipal UUID usuarioId,
@@ -43,6 +45,13 @@ public class ContatoController {
         @PathVariable UUID candidaturaId, @PathVariable UUID contatoId,
         @Valid @RequestBody AtualizarContatoRequest request) {
         return service.atualizar(usuarioId, candidaturaId, contatoId, request);
+    }
+
+    @PatchMapping("/{contatoId}/observacao")
+    public ContatoResponse atualizarObservacao(@AuthenticationPrincipal UUID usuarioId,
+        @PathVariable UUID candidaturaId, @PathVariable UUID contatoId,
+        @RequestBody(required = false) String observacao) {
+        return service.atualizarObservacao(usuarioId, candidaturaId, contatoId, observacao);
     }
 
     @DeleteMapping("/{contatoId}")

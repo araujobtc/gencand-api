@@ -1,62 +1,37 @@
 # GenCand API
 
-API do Organizador de Candidaturas, construída com Java, Spring Boot e PostgreSQL.
+API do Organizador de Candidaturas, construída com Java 25, Spring Boot e PostgreSQL 18.
 
-## Configuração local
+## Ambiente local
 
-Requisitos: Java 25 e PostgreSQL compatível com a função `uuidv7()` usada pela migration inicial.
+1. Copie `.env.example` para `.env` e preencha `JWT_SECRET` com uma chave Base64 de pelo menos 32 bytes (por exemplo, `openssl rand -base64 32`).
+2. Inicie o PostgreSQL 18 com `docker compose up -d`.
+3. Execute `./mvnw spring-boot:run` (Windows: `mvnw.cmd spring-boot:run`).
 
-Configure `DATABASE_URL`, `DATABASE_USER`, `DATABASE_PASSWORD`, `JWT_SECRET` (Base64 com pelo menos 256 bits), `EMAIL_ENABLED=true`, `MAIL_USERNAME`, `MAIL_PASSWORD`, `EMAIL_FROM` e `FRONTEND_URL`. Não versione segredos. Origens extras do front-end podem ser informadas em `CORS_ALLOWED_ORIGINS`, separadas por vírgula.
+O backend exige `DATABASE_URL`, `DATABASE_USER`, `DATABASE_PASSWORD` e `JWT_SECRET`; não há fallback silencioso para localhost. Os valores locais estão documentados no `.env.example`.
 
-Execute os testes com `mvn test` em um ambiente com Maven e Java 25 instalados. O repositório ainda não inclui Maven Wrapper.
+## Banco e migrations
 
-## Cadastro, confirmação, autenticação e recuperação
+As migrations V1 a V4 preservam os arquivos e checksums da linha anterior do backend. As migrations novas começam em V5. O Flyway está configurado com baseline para bancos existentes que ainda não tenham histórico; em banco com `flyway_schema_history`, as migrations anteriores precisam corresponder exatamente aos arquivos versionados.
 
-- `POST /api/auth/register`: cria a conta e envia o link de confirmação.
-- `POST /api/auth/confirm-email`: confirma o e-mail com token de uso único, válido por 24 horas.
-- `POST /api/auth/resend-confirmation`: reenvia a confirmação sem revelar se existe conta pendente.
-- `POST /api/auth/login`: só emite JWT após a confirmação. Cinco falhas para a mesma conta em uma janela de 15 minutos bloqueiam novas tentativas para a conta por 15 minutos; 20 falhas do mesmo IP na janela também bloqueiam esse IP. O controle persiste no PostgreSQL e guarda somente hashes das chaves de conta/IP.
-- `POST /api/auth/forgot-password`: solicita recuperação sem revelar se o e-mail está cadastrado.
-- `POST /api/auth/reset-password`: recebe token e nova senha; o link expira em 15 minutos e é de uso único. A redefinição incrementa a versão de sessão do usuário e invalida os JWTs anteriores.
-- Tokens de confirmação e recuperação são armazenados somente como hash SHA-256. Há limites de envio por IP e conta.
+**Antes de apontar para o Neon, faça backup e confira `flyway_schema_history`.** Não apague nem altere o histórico de produção manualmente. O V5 adiciona somente `ip_origem`; a coluna `criado_em` já é criada pela migration legada V2. Contas existentes não são marcadas automaticamente como confirmadas.
 
-## Currículos
+## Configuração de e-mail
 
-- `GET /api/curriculos`: lista os currículos da usuária autenticada.
-- `POST /api/curriculos`: envia multipart/form-data com `nome` e `arquivo`; aceita PDF de até 5 MB.
-- `GET /api/curriculos/{id}/download`: baixa o arquivo.
-- `PUT /api/curriculos/{id}/principal`: define o currículo principal.
-- `DELETE /api/curriculos/{id}`: exclui o currículo.
-- Os arquivos ficam na tabela `curriculo` (bytea), e cada operação verifica a propriedade do registro.
+O envio usa a API HTTP do Brevo, não SMTP. Configure `EMAIL_ENABLED=true`, `BREVO_API_KEY` e `EMAIL_FROM` com um remetente verificado. O envio é disparado de forma assíncrona após o commit da transação. Se estiver desabilitado, o provedor registra que o envio foi ignorado.
 
-## Documentação, erros e CORS
+## Autenticação e endpoints
 
-- Swagger UI: `/swagger-ui.html`; OpenAPI JSON: `/v3/api-docs`.
-- A documentação inclui autenticação JWT Bearer para testar os endpoints protegidos.
-- Erros de validação, conflito e falhas inesperadas seguem um formato JSON consistente.
-- A origem de `FRONTEND_URL` é permitida por padrão; configure origens adicionais em `CORS_ALLOWED_ORIGINS`.
+- Cadastro, login, confirmação e recuperação de senha ficam em `/api/auth`.
+- `POST /api/auth/change-email` solicita alteração de e-mail; a alteração só ocorre após confirmação do link enviado ao novo endereço.
+- A API responde 401 quando não há autenticação válida e 403 para usuário autenticado sem permissão.
+- O health check é `/actuator/health`.
+- Swagger UI e OpenAPI ficam disponíveis em desenvolvimento/homologação e são desabilitados no perfil `production`.
 
-## E-mail (Brevo)
+## Testes e CI
 
-O envio usa a interface `EmailService`. Configure `EMAIL_ENABLED=true`, `MAIL_HOST=smtp-relay.brevo.com`, `MAIL_PORT=587`, `MAIL_USERNAME`, `MAIL_PASSWORD`, `EMAIL_FROM` (remetente verificado) e `FRONTEND_URL`. Sem habilitação, os envios são ignorados e novas contas permanecem sem confirmação.
+Execute `./mvnw verify`. A CI roda em pushes e pull requests para `feature/bootstrap-backend` e `main`, com PostgreSQL 18. O teste de contexto inicia a aplicação, aplica as migrations e valida o schema com `ddl-auto=validate`.
 
-## Alertas e lembretes
+## Deploy
 
-- `GET/PUT /api/configuracoes`: período padrão, lembretes padrão, dias para considerar candidatura parada, frequência de e-mail, frequência móvel e dia do resumo semanal.
-- O resumo é enviado às 9h (horário de Brasília), diariamente ou no dia semanal escolhido, somente se houver candidaturas paradas ou sem status.
-- Candidaturas paradas consideram status em andamento, exceto banco de talentos, e usam a data de atualização. Candidaturas sem status são listadas independentemente da idade.
-- Lembretes de entrevistas são verificados a cada minuto. Desativar e-mail nas configurações também pausa os lembretes por e-mail.
-- A frequência móvel fica armazenada para o futuro app Android; push ainda não está implementado.
-
-## Plataformas, entrevistas e contatos
-
-- `/api/plataformas`: cadastro, edição, ocultação, restauração, exclusão e reconhecimento de domínio.
-- `/api/candidaturas/{id}/entrevistas`: entrevistas e lembretes.
-- `/api/candidaturas/{id}/contatos`: contatos por candidatura.
-
-## Painel e candidaturas
-
-- `GET /api/painel`: totais por status, entrevistas realizadas e candidaturas em andamento.
-- `/api/candidaturas`: CRUD, filtros, histórico de status, ocultação e atualização da data de verificação.
-
-Todas as operações autenticadas são limitadas aos dados da usuária.
+No Render, configure as variáveis de banco, JWT e Brevo no ambiente do serviço. Use `SPRING_PROFILES_ACTIVE=production` para desabilitar a documentação pública. Configure o health check do serviço para `/actuator/health`.

@@ -4,9 +4,11 @@ on:
   push:
     branches:
       - feature/bootstrap-backend
+      - main
   pull_request:
     branches:
       - feature/bootstrap-backend
+      - main
   workflow_dispatch:
 
 permissions:
@@ -38,11 +40,11 @@ jobs:
           distribution: temurin
           java-version: '25'
           cache: maven
-      - name: Executar testes e verificações
-        run: mvn --batch-mode --no-transfer-progress verify
+      - name: Executar testes, migrations e validação do Hibernate
+        run: ./mvnw --batch-mode --no-transfer-progress verify
         env:
           DATABASE_URL: jdbc:postgresql://localhost:5432/gencand
           DATABASE_USER: gencand
           DATABASE_PASSWORD: gencand
-          JWT_SECRET: dGVzdGUtY2hhdmUtY29tLWFvLW1lbm9zLTMyLWJ5dGVzLW5lc3RlLWNp
+          JWT_SECRET: dGVzdGUtY2hhdmUtY29tLWFlbWVub3MtMzItYnl0ZXMtbmVzdGUtY2k=
           EMAIL_ENABLED: 'false'
