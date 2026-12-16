@@ -110,6 +110,14 @@ public class EntrevistaService {
         lembretes.delete(lembrete);
     }
 
+    @Transactional
+    public void removerLembrete(UUID usuarioId, UUID candidaturaId, UUID entrevistaId, int minutosAntes) {
+        obter(usuarioId, candidaturaId, entrevistaId);
+        LembreteEntrevista lembrete = lembretes.findByEntrevistaIdAndMinutosAntes(entrevistaId, minutosAntes)
+            .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Lembrete não encontrado."));
+        lembretes.delete(lembrete);
+    }
+
     private Entrevista obter(UUID usuarioId, UUID candidaturaId, UUID entrevistaId) {
         obterCandidatura(usuarioId, candidaturaId);
         return entrevistas.findByIdAndCandidaturaIdAndCandidaturaUsuarioId(entrevistaId, candidaturaId, usuarioId)

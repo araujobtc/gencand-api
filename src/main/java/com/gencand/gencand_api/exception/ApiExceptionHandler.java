@@ -15,6 +15,7 @@ import org.springframework.web.bind.MissingServletRequestParameterException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 import org.springframework.web.method.annotation.MethodArgumentTypeMismatchException;
+import org.springframework.web.multipart.MaxUploadSizeExceededException;
 import org.springframework.web.server.ResponseStatusException;
 import org.springframework.web.servlet.resource.NoResourceFoundException;
 
@@ -41,6 +42,12 @@ public class ApiExceptionHandler {
         HttpStatusCode status = exception.getStatusCode();
         String mensagem = exception.getReason() == null ? "Não foi possível concluir a solicitação." : exception.getReason();
         return resposta(status, mensagem, Map.of());
+    }
+
+    @ExceptionHandler(MaxUploadSizeExceededException.class)
+    public ResponseEntity<Map<String, Object>> uploadExcedido(MaxUploadSizeExceededException exception) {
+        return resposta(HttpStatus.PAYLOAD_TOO_LARGE,
+            "O arquivo enviado excede o limite permitido de tamanho.", Map.of());
     }
 
     @ExceptionHandler(HttpMessageNotReadableException.class)

@@ -19,7 +19,9 @@ import java.util.UUID;
 public class EntrevistaController {
     private final EntrevistaService service;
 
-    public EntrevistaController(EntrevistaService service) { this.service = service; }
+    public EntrevistaController(EntrevistaService service) {
+        this.service = service;
+    }
 
     @PostMapping
     public ResponseEntity<EntrevistaResponse> criar(@AuthenticationPrincipal UUID usuarioId,
@@ -57,8 +59,17 @@ public class EntrevistaController {
 
     @DeleteMapping("/{entrevistaId}/lembretes/{lembreteId}")
     @ResponseStatus(HttpStatus.NO_CONTENT)
-    public void removerLembrete(@AuthenticationPrincipal UUID usuarioId, @PathVariable UUID candidaturaId,
+    public void removerLembretePorId(@AuthenticationPrincipal UUID usuarioId, @PathVariable UUID candidaturaId,
         @PathVariable UUID entrevistaId, @PathVariable UUID lembreteId) {
         service.removerLembrete(usuarioId, candidaturaId, entrevistaId, lembreteId);
+    }
+
+    // Alias do contrato anterior: identifica o lembrete pelo intervalo, não pelo UUID.
+    @DeleteMapping("/{entrevistaId}/lembretes")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    public void removerLembretePorIntervalo(@AuthenticationPrincipal UUID usuarioId,
+        @PathVariable UUID candidaturaId, @PathVariable UUID entrevistaId,
+        @RequestParam int minutosAntes) {
+        service.removerLembrete(usuarioId, candidaturaId, entrevistaId, minutosAntes);
     }
 }
