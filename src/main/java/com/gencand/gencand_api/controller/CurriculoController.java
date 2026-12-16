@@ -44,9 +44,16 @@ public class CurriculoController {
             .body(curriculo.getArquivo());
     }
 
-    @RequestMapping(path = "/{id}/principal", method = {RequestMethod.PUT, RequestMethod.PATCH})
-    public CurriculoResponse principal(@AuthenticationPrincipal UUID usuarioId, @PathVariable UUID id) {
+    @PutMapping("/{id}/principal")
+    public CurriculoResponse principalPut(@AuthenticationPrincipal UUID usuarioId, @PathVariable UUID id) {
         return service.principal(usuarioId, id);
+    }
+
+    // Compatibilidade com o contrato anterior: PATCH retorna 204 sem corpo.
+    @PatchMapping("/{id}/principal")
+    public ResponseEntity<Void> principalPatch(@AuthenticationPrincipal UUID usuarioId, @PathVariable UUID id) {
+        service.principal(usuarioId, id);
+        return ResponseEntity.noContent().build();
     }
 
     @DeleteMapping("/{id}")

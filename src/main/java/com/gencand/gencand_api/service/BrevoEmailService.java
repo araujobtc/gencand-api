@@ -3,16 +3,19 @@ package com.gencand.gencand_api.service;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.http.MediaType;
+import org.springframework.http.client.JdkClientHttpRequestFactory;
 import org.springframework.stereotype.Service;
 import org.springframework.web.client.RestClient;
 
+import java.net.http.HttpClient;
+import java.time.Duration;
 import java.util.List;
 import java.util.Map;
 
 @Service("emailProvider")
 @ConditionalOnProperty(name = "app.email.enabled", havingValue = "true")
 public class BrevoEmailService implements EmailService {
-    private final RestClient client = RestClient.create();
+    private final RestClient client;
     private final String apiUrl;
     private final String apiKey;
     private final String remetente;
@@ -22,8 +25,14 @@ public class BrevoEmailService implements EmailService {
         @Value("${app.brevo.url}") String apiUrl,
         @Value("${app.brevo.api-key:}") String apiKey,
         @Value("${app.email.from:}") String remetente,
-        @Value("${app.brevo.sender-name:GenCand}") String nomeRemetente
+        @Value("${app.brevo.sender-name:GenCand}") String nomeRemetente,
+        @Value("${app.brevo.timeout-connect:5s}") Duration connectTimeout,
+        @Value("${app.brevo.timeout-read:10s}") Duration readTimeout
     ) {
+        HttpClient httpClient = HttpClient.newBuilder().connectTimeout(connectTimeout).build();
+        JdkClientHttpRequestFactory requestFactory = new JdkClientHttpRequestFactory(httpClient);
+        requestFactory.setReadTimeout(readTimeout);
+        this.client = RestClient.builder().requestFactory(requestFactory).build();
         this.apiUrl = apiUrl;
         this.apiKey = apiKey;
         this.remetente = remetente;
