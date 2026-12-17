@@ -1,16 +1,14 @@
 package com.gencand.gencand_api.service;
 
-import com.gencand.gencand_api.entity.Usuario;
-import com.gencand.gencand_api.repository.UsuarioRepository;
-import com.gencand.gencand_api.repository.PlataformaRepository;
 import com.gencand.gencand_api.entity.Plataforma;
+import com.gencand.gencand_api.entity.Usuario;
+import com.gencand.gencand_api.repository.PlataformaRepository;
+import com.gencand.gencand_api.repository.UsuarioRepository;
 import java.util.List;
-import org.springframework.http.HttpStatus;
+import java.util.Locale;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
-import org.springframework.web.server.ResponseStatusException;
-import java.util.Locale;
 
 @Service
 public class RegistroService {
@@ -30,9 +28,14 @@ public class RegistroService {
     @Transactional
     public void registrar(String email, String senha, String ipOrigem) {
         String normalizado = email.trim().toLowerCase(Locale.ROOT);
-        if (usuarios.existsByEmailIgnoreCase(normalizado)) {
-            throw new ResponseStatusException(HttpStatus.CONFLICT, "E-mail já cadastrado.");
+        var existente = usuarios.findByEmailIgnoreCase(normalizado);
+        if (existente.isPresent()) {
+            if (!existente.get().isEmailConfirmado()) {
+                confirmacaoEmail.reenviar(normalizado, ipOrigem);
+            }
+            return;
         }
+
         Usuario usuario = usuarios.save(new Usuario(normalizado, encoder.encode(senha)));
         criarPlataformasPadrao(usuario);
         confirmacaoEmail.enviarConfirmacao(usuario, ipOrigem);
