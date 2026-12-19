@@ -153,7 +153,11 @@ public class CandidaturaService {
     private Plataforma reconhecerPlataforma(Candidatura candidatura, UUID usuarioId) {
         String dominio = DominioPlataforma.extrair(candidatura.getLink());
         if (dominio == null) return null;
-        var existente = plataformas.findByUsuarioIdAndDominioIgnoreCase(usuarioId, dominio);
+        // Normaliza também os domínios já existentes, pois versões anteriores armazenavam
+        // URLs completas (ex.: https://www.linkedin.com/) no campo dominio.
+        var existente = plataformas.findByUsuarioId(usuarioId).stream()
+            .filter(plataforma -> dominio.equals(DominioPlataforma.canonico(plataforma.getDominio())))
+            .findFirst();
         if (existente.isPresent()) {
             Plataforma plataforma = existente.get();
             return plataforma.isOculta() ? null : plataforma;

@@ -13,31 +13,43 @@ public final class DominioPlataforma {
 
     private DominioPlataforma() {}
 
-    public static String extrair(String link) {
-        if (link == null || link.isBlank()) return null;
+    /**
+     * Extrai e canonicaliza o host de uma URL de vaga ou de um domínio cadastrado.
+     * Aceita URLs com ou sem protocolo e ignora caminho, query, fragmento e www.
+     */
+    public static String extrair(String endereco) {
+        return canonico(endereco);
+    }
+
+    public static String canonico(String endereco) {
+        if (endereco == null || endereco.isBlank()) return null;
         try {
-            String valor = link.trim();
+            String valor = endereco.trim();
             if (!valor.matches("(?i)^https?://.*")) valor = "https://" + valor;
             String host = URI.create(valor).getHost();
             if (host == null || host.isBlank()) return null;
-            return canonico(host.toLowerCase(Locale.ROOT).replaceFirst("^www\\.", ""));
+            return canonicoHost(host);
         } catch (IllegalArgumentException exception) {
             return null;
         }
     }
 
-    public static String canonico(String dominio) {
-        if (dominio == null) return null;
-        String host = dominio.trim().toLowerCase(Locale.ROOT).replaceFirst("^www\\.", "");
+    private static String canonicoHost(String host) {
+        String normalizado = host.toLowerCase(Locale.ROOT)
+            .replaceFirst("^www\\.", "")
+            .replaceFirst("\\.$", "");
         for (String conhecido : NOMES_CONHECIDOS.keySet()) {
-            if (host.equals(conhecido) || host.endsWith("." + conhecido)) return conhecido;
+            if (normalizado.equals(conhecido) || normalizado.endsWith("." + conhecido)) {
+                return conhecido;
+            }
         }
-        return host;
+        return normalizado;
     }
 
     public static String nome(String dominio) {
         if (dominio == null) return null;
         String host = canonico(dominio);
+        if (host == null || host.isBlank()) return null;
         String conhecido = NOMES_CONHECIDOS.get(host);
         if (conhecido != null) return conhecido;
         String primeiro = host.split("\\.")[0];

@@ -9,18 +9,28 @@ import java.util.Locale;
 
 public final class ValidacaoUrl {
     private ValidacaoUrl() {}
+
     public static String validarLink(String valor) {
         if (valor == null || valor.isBlank()) return null;
         return validarEndereco(valor.trim(), false);
     }
+
     public static String validarDominio(String valor) {
         if (valor == null || valor.isBlank()) return null;
         return validarEndereco(valor.trim(), true);
     }
-    private static String validarEndereco(String valor, boolean aceitarDominioSemEsquema) {
+
+    private static String validarEndereco(String valor, boolean dominio) {
         try {
+            // Links de vagas e domínios podem ser informados sem protocolo.
             String candidato = valor;
-            if (aceitarDominioSemEsquema && !valor.contains("://")) candidato = "https://" + valor;
+            if (!valor.matches("(?i)^https?://.*")) {
+                if (valor.matches("(?i)^[a-z][a-z0-9+.-]*://.*")) {
+                    throw new URISyntaxException(valor, "Protocolo não permitido");
+                }
+                candidato = "https://" + valor;
+            }
+
             URI uri = new URI(candidato);
             String esquema = uri.getScheme();
             if (esquema == null || !(esquema.equalsIgnoreCase("http") || esquema.equalsIgnoreCase("https"))
@@ -36,9 +46,9 @@ public final class ValidacaoUrl {
             return normalizada.toASCIIString();
         } catch (URISyntaxException | IllegalArgumentException e) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST,
-                aceitarDominioSemEsquema
-                    ? "Informe um domínio válido, sem esquema ou usando http:// ou https://"
-                    : "O link deve ser uma URL válida iniciada por http:// ou https://");
+                dominio
+                    ? "Informe um domínio válido, com ou sem protocolo http:// ou https://."
+                    : "Informe uma URL de vaga válida, com ou sem protocolo http:// ou https.");
         }
     }
 }

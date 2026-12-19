@@ -7,6 +7,7 @@ import java.util.Optional;
 import java.util.UUID;
 
 public interface PlataformaRepository extends JpaRepository<Plataforma, UUID> {
+    List<Plataforma> findByUsuarioId(UUID usuarioId);
     List<Plataforma> findByUsuarioIdOrderByNomeAsc(UUID usuarioId);
     List<Plataforma> findByUsuarioIdAndOcultaFalseOrderByNomeAsc(UUID usuarioId);
     boolean existsByUsuarioIdAndNomeIgnoreCase(UUID usuarioId, String nome);
