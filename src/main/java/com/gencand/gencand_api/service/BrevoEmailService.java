@@ -45,7 +45,7 @@ public class BrevoEmailService implements EmailService {
     @Override
     public void enviar(String destinatario, String assunto, String mensagem) {
         if (apiKey.isBlank() || remetente.isBlank()) {
-            throw new IllegalStateException("Configure BREVO_API_KEY e EMAIL_FROM para enviar e-mails.");
+            throw new IllegalStateException("Configure BREVO_API_KEY e BREVO_REMETENTE_EMAIL para enviar e-mails.");
         }
         Map<String, Object> payload = Map.of(
             "sender", Map.of("name", nomeRemetente, "email", remetente),
