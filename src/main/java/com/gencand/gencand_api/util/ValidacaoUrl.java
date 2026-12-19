@@ -48,7 +48,7 @@ public final class ValidacaoUrl {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST,
                 dominio
                     ? "Informe um domínio válido, com ou sem protocolo http:// ou https://."
-                    : "Informe uma URL de vaga válida, com ou sem protocolo http:// ou https.");
+                    : "Informe uma URL de vaga válida, com ou sem protocolo http:// ou https://.");
         }
     }
 }
