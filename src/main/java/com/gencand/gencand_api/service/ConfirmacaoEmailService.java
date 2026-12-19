@@ -7,7 +7,7 @@ import com.gencand.gencand_api.repository.TokenUsuarioRepository;
 import com.gencand.gencand_api.repository.UsuarioRepository;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.HttpStatus;
-import org.springframework.mail.MailException;
+import org.springframework.web.client.RestClientException;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
@@ -61,8 +61,9 @@ public class ConfirmacaoEmailService {
                     enviarConfirmacao(usuario, ipOrigem);
                 } catch (ResponseStatusException exception) {
                     if (exception.getStatusCode().value() != HttpStatus.TOO_MANY_REQUESTS.value()) throw exception;
-                } catch (MailException exception) {
-                    log.warn("Não foi possível reenviar a confirmação de e-mail.");
+                } catch (RestClientException | IllegalStateException exception) {
+                    // Falha do provedor (Brevo) ou configuração ausente: registra a causa, sem expor ao cliente.
+                    log.warn("Não foi possível reenviar a confirmação de e-mail.", exception);
                 }
             });
     }
