@@ -7,6 +7,8 @@ import com.gencand.gencand_api.repository.UsuarioRepository;
 import java.util.List;
 import java.util.Locale;
 import org.springframework.security.crypto.password.PasswordEncoder;
+import org.springframework.http.HttpStatus;
+import org.springframework.web.server.ResponseStatusException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -28,6 +30,9 @@ public class RegistroService {
     @Transactional
     public void registrar(String nome, String email, String senha, String ipOrigem) {
         String nomeNormalizado = nome.trim().replaceAll("\\s+", " ");
+        if (nomeNormalizado.length() < 2 || nomeNormalizado.length() > 10) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "O nome deve ter entre 2 e 10 caracteres.");
+        }
         String normalizado = email.trim().toLowerCase(Locale.ROOT);
         var existente = usuarios.findByEmailIgnoreCase(normalizado);
         if (existente.isPresent()) {
