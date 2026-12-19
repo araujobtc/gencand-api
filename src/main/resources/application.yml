@@ -55,12 +55,12 @@ management:
 app:
   email:
     enabled: ${EMAIL_ENABLED:false}
-    from: ${EMAIL_FROM:}
+    from: ${BREVO_REMETENTE_EMAIL:}
     frontend-url: ${FRONTEND_URL:http://localhost:5173}
     logo-url: ${EMAIL_LOGO_URL:}
   brevo:
     url: ${BREVO_API_URL:https://api.brevo.com/v3/smtp/email}
     api-key: ${BREVO_API_KEY:}
-    sender-name: ${BREVO_SENDER_NAME:GenCand}
+    sender-name: ${BREVO_REMETENTE_NOME:GenCand}
     timeout-connect: ${BREVO_TIMEOUT_CONNECT:5s}
     timeout-read: ${BREVO_TIMEOUT_READ:10s}
