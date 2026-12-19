@@ -20,6 +20,7 @@ public class BrevoEmailService implements EmailService {
     private final String apiKey;
     private final String remetente;
     private final String nomeRemetente;
+    private final EmailTemplateService templates;
 
     public BrevoEmailService(
         @Value("${app.brevo.url}") String apiUrl,
@@ -27,7 +28,8 @@ public class BrevoEmailService implements EmailService {
         @Value("${app.email.from:}") String remetente,
         @Value("${app.brevo.sender-name:GenCand}") String nomeRemetente,
         @Value("${app.brevo.timeout-connect:5s}") Duration connectTimeout,
-        @Value("${app.brevo.timeout-read:10s}") Duration readTimeout
+        @Value("${app.brevo.timeout-read:10s}") Duration readTimeout,
+        EmailTemplateService templates
     ) {
         HttpClient httpClient = HttpClient.newBuilder().connectTimeout(connectTimeout).build();
         JdkClientHttpRequestFactory requestFactory = new JdkClientHttpRequestFactory(httpClient);
@@ -37,6 +39,7 @@ public class BrevoEmailService implements EmailService {
         this.apiKey = apiKey;
         this.remetente = remetente;
         this.nomeRemetente = nomeRemetente;
+        this.templates = templates;
     }
 
     @Override
@@ -48,7 +51,8 @@ public class BrevoEmailService implements EmailService {
             "sender", Map.of("name", nomeRemetente, "email", remetente),
             "to", List.of(Map.of("email", destinatario)),
             "subject", assunto,
-            "textContent", mensagem
+            "textContent", mensagem,
+            "htmlContent", templates.renderizar(assunto, mensagem)
         );
         client.post().uri(apiUrl).header("api-key", apiKey)
             .contentType(MediaType.APPLICATION_JSON).body(payload)

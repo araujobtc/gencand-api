@@ -1,3 +1,7 @@
+app:
+  email:
+    enabled: false
+
 logging:
   level:
     com.gencand: DEBUG
