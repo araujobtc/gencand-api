@@ -22,8 +22,8 @@ A aplicação exige `DATABASE_URL`, `DATABASE_USER`, `DATABASE_PASSWORD` e `JWT_
 | `JWT_EXPIRATION_MS` | Não | Validade do JWT em milissegundos; padrão de 3.600.000 (1 hora). |
 | `EMAIL_ENABLED` | Não | Habilita o envio pelo Brevo; padrão `false`. |
 | `BREVO_API_KEY` | Quando e-mail habilitado | Chave da API HTTP do Brevo. |
-| `EMAIL_FROM` | Quando e-mail habilitado | Endereço verificado no Brevo usado como remetente. |
-| `BREVO_SENDER_NAME` | Não | Nome exibido do remetente; padrão `GenCand`. |
+| `BREVO_REMETENTE_EMAIL` | Quando e-mail habilitado | Endereço verificado no Brevo usado como remetente. |
+| `BREVO_REMETENTE_NOME` | Não | Nome exibido do remetente; padrão `GenCand`. |
 | `FRONTEND_URL` | Não | URL base do front-end para montar links; padrão `http://localhost:5173`. |
 | `CORS_ALLOWED_ORIGINS` | Não | Origens adicionais permitidas, separadas por vírgula. |
 | `BREVO_API_URL` | Não | Endpoint HTTP do Brevo; padrão `https://api.brevo.com/v3/smtp/email`. |
@@ -32,17 +32,7 @@ A aplicação exige `DATABASE_URL`, `DATABASE_USER`, `DATABASE_PASSWORD` e `JWT_
 | `PORT` | Não | Porta HTTP; padrão 8080. |
 | `SPRING_PROFILES_ACTIVE` | Não | Perfil Spring ativo; use `production` no Render. |
 
-### Renomeações em relação ao backend anterior
-
-| Nome anterior | Nome atual | Observação |
-|---|---|---|
-| `BREVO_REMETENTE_EMAIL` | `EMAIL_FROM` | Endereço do remetente verificado. |
-| `BREVO_REMETENTE_NOME` | `BREVO_SENDER_NAME` | Nome apresentado no remetente. |
-| — | `EMAIL_ENABLED` | Nova chave explícita para habilitar/desabilitar o envio; o padrão é `false`. |
-
-As variáveis `DATABASE_URL`, `DATABASE_USER`, `DATABASE_PASSWORD`, `JWT_SECRET`, `BREVO_API_KEY` e `FRONTEND_URL` mantêm os mesmos nomes. O formato de `JWT_SECRET` ficou mais restritivo: use Base64 representando pelo menos 32 bytes, não apenas uma string com 32 caracteres.
-
-**Atenção:** com `EMAIL_ENABLED=false`, nenhum e-mail é enviado. A API pode persistir a conta ou o token, mas a pessoa não receberá o link de confirmação, recuperação ou lembrete até o envio ser habilitado e configurado. Em homologação e produção, confira `EMAIL_ENABLED=true`, `BREVO_API_KEY` e `EMAIL_FROM`.
+**Atenção:** com `EMAIL_ENABLED=false`, nenhum e-mail é enviado. A API pode persistir a conta ou o token, mas a pessoa não receberá o link de confirmação, recuperação ou lembrete até o envio ser habilitado e configurado. Em homologação e produção, confira `EMAIL_ENABLED=true`, `BREVO_API_KEY` e `BREVO_REMETENTE_EMAIL`.
 
 No Render, cadastre as variáveis em **Environment** no serviço da API. Nunca coloque chaves ou senhas no repositório. Ao trocar `JWT_SECRET`, os tokens JWT emitidos com o segredo anterior deixam de ser válidos e os usuários precisarão entrar novamente.
 
@@ -59,7 +49,7 @@ Contas existentes não são marcadas automaticamente como confirmadas. **Antes d
 
 ## Configuração de e-mail
 
-O envio usa a API HTTP do Brevo, não SMTP. Configure `EMAIL_ENABLED=true`, `BREVO_API_KEY` e `EMAIL_FROM` com um remetente verificado. O envio é disparado de forma assíncrona após o commit da transação. Se estiver desabilitado, o provedor de e-mail não envia mensagens.
+O envio usa a API HTTP do Brevo, não SMTP. Configure `EMAIL_ENABLED=true`, `BREVO_API_KEY` e `BREVO_REMETENTE_EMAIL` com um remetente verificado. O nome apresentado no remetente vem de `BREVO_REMETENTE_NOME`. O envio é disparado de forma assíncrona após o commit da transação. Se estiver desabilitado, o provedor de e-mail não envia mensagens.
 
 ## Cadastro, confirmação e recuperação de senha
 
