@@ -31,6 +31,18 @@ public class ConfiguracaoService {
     }
 
     @Transactional
+    public String atualizarNome(UUID usuarioId, String nome) {
+        var usuario = usuarios.findById(usuarioId)
+            .orElseThrow(() -> new ResponseStatusException(HttpStatus.UNAUTHORIZED));
+        String nomeNormalizado = nome == null ? "" : nome.trim().replaceAll("\\s+", " ");
+        if (nomeNormalizado.length() < 2 || nomeNormalizado.length() > 10) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "O nome deve ter entre 2 e 10 caracteres.");
+        }
+        usuario.setNome(nomeNormalizado);
+        return usuarios.save(usuario).getNome();
+    }
+
+    @Transactional
     public ConfiguracaoResponse atualizar(UUID usuarioId, AtualizarConfiguracaoRequest request) {
         var usuario = usuarios.findById(usuarioId)
             .orElseThrow(() -> new ResponseStatusException(HttpStatus.UNAUTHORIZED));

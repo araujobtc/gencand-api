@@ -23,6 +23,12 @@ public class ConfiguracaoController {
         return configuracaoService.consultar(usuarioId);
     }
 
+    @PutMapping("/nome")
+    public java.util.Map<String, String> atualizarNome(@AuthenticationPrincipal UUID usuarioId,
+        @Valid @RequestBody com.gencand.gencand_api.dto.request.AtualizarNomeRequest request) {
+        return java.util.Map.of("nome", configuracaoService.atualizarNome(usuarioId, request.nome()));
+    }
+
     @PutMapping
     public ConfiguracaoResponse atualizar(@AuthenticationPrincipal UUID usuarioId,
         @Valid @RequestBody AtualizarConfiguracaoRequest request) {
