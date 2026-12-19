@@ -22,11 +22,11 @@ class RegistroControllerTest {
         RegistroController controller = new RegistroController(service);
 
         ResponseEntity<Map<String, String>> response = controller.registrar(
-            new RegistroRequest("pessoa@example.com", "senha-segura"), request);
+            new RegistroRequest("Pessoa Usuária", "pessoa@example.com", "senha-segura"), request);
 
         assertEquals(HttpStatus.ACCEPTED, response.getStatusCode());
         assertEquals("Se os dados forem válidos, enviaremos um link para confirmar seu e-mail.",
             response.getBody().get("mensagem"));
-        verify(service).registrar("pessoa@example.com", "senha-segura", "192.0.2.10");
+        verify(service).registrar("Pessoa Usuária", "pessoa@example.com", "senha-segura", "192.0.2.10");
     }
 }

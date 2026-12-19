@@ -36,7 +36,6 @@ public class AutenticacaoService {
 
         Optional<Usuario> encontrado = usuarios.findByEmailIgnoreCase(normalizado);
         if (encontrado.isEmpty() || !passwordEncoder.matches(senha, encontrado.get().getSenhaHash())) {
-            // Este registro precisa confirmar mesmo quando a autenticação termina em 401.
             tentativas.registrarFalha(normalizado, ip);
             throw credenciaisInvalidas();
         }
@@ -50,7 +49,7 @@ public class AutenticacaoService {
 
         return new LoginResponse(
             jwtService.gerarToken(usuario.getId(), usuario.getEmail(), usuario.getVersaoToken()),
-            "Bearer", jwtService.getExpirationMs() / 1000);
+            "Bearer", jwtService.getExpirationMs() / 1000, usuario.getNome());
     }
 
     private ResponseStatusException credenciaisInvalidas() {

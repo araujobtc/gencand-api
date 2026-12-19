@@ -24,7 +24,8 @@ public class RegistroController {
     @PostMapping("/register")
     public ResponseEntity<Map<String, String>> registrar(@Valid @RequestBody RegistroRequest request,
                                                           HttpServletRequest httpRequest) {
-        registroService.registrar(request.email(), request.senha(), httpRequest.getRemoteAddr());
+        registroService.registrar(request.nome(), request.email(), request.senha(),
+            httpRequest.getRemoteAddr());
         return ResponseEntity.status(HttpStatus.ACCEPTED)
             .body(Map.of("mensagem", MENSAGEM_CADASTRO));
     }

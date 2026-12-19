@@ -12,6 +12,8 @@ public class Usuario {
     @Id @UuidGenerator(style = UuidGenerator.Style.VERSION_7)
     @Column(name = "id", nullable = false, updatable = false)
     private UUID id;
+    @Column(name = "nome", length = 120)
+    private String nome;
     @Column(name = "email", nullable = false, length = 254)
     private String email;
     @Column(name = "email_pendente", length = 254)
@@ -36,8 +38,15 @@ public class Usuario {
     private String lembretesEntrevistaPadrao = "1440";
 
     protected Usuario() {}
-    public Usuario(String email, String senhaHash) { this.email = email; this.senhaHash = senhaHash; }
+    public Usuario(String email, String senhaHash) { this(null, email, senhaHash); }
+    public Usuario(String nome, String email, String senhaHash) {
+        this.nome = nome;
+        this.email = email;
+        this.senhaHash = senhaHash;
+    }
     public UUID getId() { return id; }
+    public String getNome() { return nome; }
+    public void setNome(String v) { nome = v; }
     public String getEmail() { return email; }
     public void setEmail(String v) { email = v; }
     public String getEmailPendente() { return emailPendente; }

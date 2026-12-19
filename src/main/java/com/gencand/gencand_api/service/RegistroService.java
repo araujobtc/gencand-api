@@ -26,7 +26,8 @@ public class RegistroService {
     }
 
     @Transactional
-    public void registrar(String email, String senha, String ipOrigem) {
+    public void registrar(String nome, String email, String senha, String ipOrigem) {
+        String nomeNormalizado = nome.trim().replaceAll("\\s+", " ");
         String normalizado = email.trim().toLowerCase(Locale.ROOT);
         var existente = usuarios.findByEmailIgnoreCase(normalizado);
         if (existente.isPresent()) {
@@ -36,9 +37,15 @@ public class RegistroService {
             return;
         }
 
-        Usuario usuario = usuarios.save(new Usuario(normalizado, encoder.encode(senha)));
+        Usuario usuario = usuarios.save(new Usuario(nomeNormalizado, normalizado, encoder.encode(senha)));
         criarPlataformasPadrao(usuario);
         confirmacaoEmail.enviarConfirmacao(usuario, ipOrigem);
+    }
+
+    /** Compatibilidade com chamadas internas antigas; novos cadastros devem informar o nome. */
+    @Transactional
+    public void registrar(String email, String senha, String ipOrigem) {
+        registrar("Usuário", email, senha, ipOrigem);
     }
 
     private void criarPlataformasPadrao(Usuario usuario) {
